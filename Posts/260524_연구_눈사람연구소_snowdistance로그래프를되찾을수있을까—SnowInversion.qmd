@@ -164,6 +164,10 @@ missing 12개 impute RMSE = 0.251
 
 이 모든 것의 핵심은 복원이 가능한 **조건**에 있다. Snow Inversion이 성립할 필요충분조건은 정상 공분산이 Laplacian 유사역행렬에 비례한다는 것($\mathrm{Cov}_\pi(\delta)\propto\mathbf{L}^{+}$), 바로 Part-2가 남겨둔 commute/resistance 닫힌형식이다. 즉 "거리에서 그래프 복원"이라는 어려워 보이는 역문제가 이미 알려진 한 가지 질문으로 정확히 환원되고, 동시에 복원 품질 자체가 그 resistance form이 얼마나 잘 성립하는지를 재는 수치 진단이 된다. 다만 이 전개는 balanced regime에 한정된다 — drift가 있는 경우($\rho_i\ne\rho_j$) 평균항 $(\mathbb{E}_\pi\delta_i-\mathbb{E}_\pi\delta_j)^2$이 centering으로 사라지지 않아 별도 취급이 필요하다.
 
+그렇다면 위에서 HST를 직접 돌려 복원한 Petersen과 $C_{20}$은 balanced인가? 이것은 대칭성으로 답할 수 없다. vertex-transitive 그래프는 방문율이 균등해 $\rho_i=\rho_j$이므로 drift 항($t^3$)은 확실히 배제되지만, 그것만으로 $t^2$까지 배제되지는 않는다 — $h_i-h_j$의 평균이 0이어도 그 차이의 분산이 $t$에 비례해 자라면 $SD^2\sim t^2$의 tier 1이 된다. balanced($t^1$)가 되려면 $h_i-h_j$가 유계여야 하고, 그것은 대칭이 아니라 block/reset이 만드는 leveling의 성질이라 따로 논증해야 한다. 실제로 kite 그래프의 MID–MID 190쌍은 내부 automorphism으로 서로 대칭이라 방문율이 같은데도 tier 1이다 — "대칭이니 balanced"의 반례다.
+
+**그래서 근거는 대칭이 아니라 실측이다.** 정본 AAA 동역학, $b=1$, 체크포인트 $2\times10^4/10^5/5\times10^5$, 복제 $M=8$과 $M=32$ 양쪽에서 시드 앙상블 평균 곡선 위의 쌍별 기울기를 재면 Petersen 45쌍이 0.991–1.004, $C_{20}$ 190쌍이 0.989–1.016으로 **전 쌍이 $1.00$ 근방**이다. 같은 조건에서 ER$(n=20,\,p=0.25)$는 190쌍 중 19쌍이 $3.0$ 근방으로 갈라져 나오므로, 이 측정이 drift를 못 잡아서 전부 balanced로 보이는 것도 아니다. 기울기는 단일 실현이 아니라 **시드 앙상블 평균 곡선** 위에서 재야 한다 — 단일 실현은 꼬리가 무거워 같은 궤적에서도 창을 옮기면 tier가 뒤집힌다.
+
 원문(연구팀, working draft v0.1)은 아래 PDF에 정리되어 있다. 정리·증명·수치 검증의 전체 전개를 참고할 수 있다.
 
 [Snow Inversion 원문 PDF (연구팀)](attachments/260524_d818da_01.pdf){.pdf-link}
