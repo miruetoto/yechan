@@ -1,0 +1,262 @@
+---
+title: "연구 ▷ 베이지안연구소 ▷ 가우시안 과정 회귀 — 계수 대신 함수에 사전분포를 준다"
+author: "강민, 몽상가"
+date: 09/28/2026
+draft: false
+fontsize: 1.0em
+# 판정: (A) 학습·이해용 — 회귀의 MLE 와 베이지안 추정에서 출발해 GP 사전분포·사후분포·주변가능도까지
+execute:
+  enabled: false
+---
+
+```{=html}
+<style>
+.math.display { text-align: left; }
+mjx-container[display="true"] { text-align: left !important; margin-left: 0 !important; }
+.katex-display { text-align: left !important; }
+.katex-display > .katex { text-align: left !important; }
+</style>
+```
+
+## 1. 출발점 — 같은 회귀 모형, 다른 질문
+
+선형회귀 모형 하나를 놓고 시작하자.
+
+$$y = X\beta + \varepsilon, \qquad \varepsilon \sim N(0, \sigma^2 I)$$
+
+이 모형에서 $\beta$ 를 추정하는 방법은 크게 둘이다.
+
+| | 최대가능도 (= 최소제곱) | 베이지안 선형회귀 |
+|---|---|---|
+| $\beta$ 를 무엇으로 보나 | 모르는 고정값 | 확률변수. 사전분포 $\beta\sim N(0,\tau^2 I)$ |
+| 결과 | 점 하나 $\hat\beta=(X^\top X)^{-1}X^\top y$ | 사후분포 $\beta\mid y\sim N(m_N, S_N)$ |
+| 불확실성 | 표본분포 — 반복 실험했을 때의 흔들림 | 사후분포 — 이 데이터를 본 뒤의 믿음 |
+| 새 점 $x$ 의 예측 | 점 $x^\top\hat\beta$ | 분포 $N\big(x^\top m_N,\ \sigma^2 + x^\top S_N x\big)$ |
+
+사후분포의 모수는 아래와 같다.
+
+$$S_N = \left(\frac{X^\top X}{\sigma^2} + \frac{I}{\tau^2}\right)^{-1}, \qquad m_N = S_N \frac{X^\top y}{\sigma^2}$$
+
+두 방법은 서로 멀지 않다.
+
+- 사후평균 $m_N$ 을 정리하면 $(X^\top X + \lambda I)^{-1}X^\top y$, $\lambda=\sigma^2/\tau^2$ 이다. 릿지 회귀와 같은 식이다.
+- 사전분포를 흐리게 하면($\tau\to\infty$) $m_N$ 은 최대가능도 추정값 $(X^\top X)^{-1}X^\top y$ 로 돌아간다.
+
+가우시안 과정 회귀(Gaussian Process Regression, GPR)는 이 베이지안 선형회귀를 한 걸음 넓힌 것이다. 그 한 걸음이 제목에 적은 「계수 대신 함수에 사전분포를 준다」이다.
+
+---
+
+## 2. 계수에 준 사전분포는 사실 «곡선에 대한 분포»다
+
+$f(x)=\beta_0+\beta_1 x$ 에 $\beta_0,\beta_1 \overset{iid}{\sim} N(0,\tau^2)$ 를 주자. $\beta$ 를 한 번 뽑으면 직선이 하나 나오고, 여러 번 뽑으면 직선 다발이 나온다. 계수에 사전분포를 주는 일은 「어떤 직선이 그럴듯한가」를 정하는 일이다.
+
+이번에는 두 점 $x, x'$ 에서의 값 $f(x), f(x')$ 만 보자. 둘 다 정규분포이고 공분산은 아래와 같다.
+
+$$\mathrm{Cov}\big(f(x), f(x')\big) = \mathrm{Cov}(\beta_0+\beta_1x,\ \beta_0+\beta_1x') = \tau^2(1+xx')$$
+
+점을 몇 개 찍든 $(f(x_1),\dots,f(x_n))$ 은 다변량정규분포이고, 그 공분산은 이 식 하나로 정해진다. 즉 계수에 준 사전분포는 「두 점의 곡선값이 얼마나 같이 움직이나」라는 규칙 하나로 다시 쓸 수 있다.
+
+GPR 은 계수를 건너뛰고 이 규칙을 **처음부터 직접** 정한다.
+
+---
+
+## 3. $f\sim GP(0,k)$ 의 뜻
+
+$X\sim N(\mu,\sigma^2)$ 가 «숫자 하나»를 뽑는 문장이라면, $f\sim GP(m,k)$ 는 «함수 하나»를 뽑는 문장이다.
+
+| | $X\sim N(\mu,\sigma^2)$ | $f\sim GP(m,k)$ |
+|---|---|---|
+| 뽑히는 것 | 숫자 하나 | 함수(곡선) 하나 |
+| 첫째 자리 | 평균 $\mu$ | 평균함수 $m(x)$. $0$ 은 모든 $x$ 에서 $m(x)=0$ |
+| 둘째 자리 | 분산 $\sigma^2$ | 공분산함수(커널) $k(x,x')=\mathrm{Cov}\big(f(x),f(x')\big)$ |
+
+정의는 한 줄이다. **어떤 점 $x_1,\dots,x_n$ 을 골라도** 그 점들에서의 값이 다변량정규분포를 따른다.
+
+$$\begin{pmatrix}f(x_1)\\ \vdots\\ f(x_n)\end{pmatrix}\sim N\!\left(\begin{pmatrix}m(x_1)\\ \vdots\\ m(x_n)\end{pmatrix},\ \begin{pmatrix}k(x_1,x_1)&\cdots&k(x_1,x_n)\\ \vdots&\ddots&\vdots\\ k(x_n,x_1)&\cdots&k(x_n,x_n)\end{pmatrix}\right)$$
+
+이 글에서는 가장 흔한 RBF 커널을 쓴다.
+
+$$k(x,x') = \exp\!\left(-\frac{(x-x')^2}{2\ell^2}\right)$$
+
+$\ell$ 은 길이척도다. 점 셋 $x=0,\ 0.5,\ 3$ 에서 $\ell=1$ 로 공분산행렬을 계산해 보자.
+
+```python
+import numpy as np
+
+def k(x1, x2, ell=1.0):                      # RBF 커널, sigma_f = 1
+    return np.exp(-(x1[:, None] - x2[None, :])**2 / (2 * ell**2))
+
+np.set_printoptions(precision=4, suppress=True)
+x = np.array([0.0, 0.5, 3.0])
+print(k(x, x))
+```
+
+```text
+[[1.     0.8825 0.0111]
+ [0.8825 1.     0.0439]
+ [0.0111 0.0439 1.    ]]
+```
+
+- $f(0)$ 과 $f(0.5)$ 의 상관은 $0.88$ 이다. 한쪽이 높으면 다른 쪽도 거의 따라 높다 — 가까운 점끼리 붙어 다니므로 곡선이 매끄럽다.
+- $f(0)$ 과 $f(3)$ 의 상관은 $0.01$ 이다. 사실상 따로 논다 — 멀리서는 곡선이 자유롭게 오르내린다.
+- 각 점의 분산은 $1$ 이다. 곡선값은 대략 $-2\sim2$ 사이에 머문다.
+
+요약하면 $f\sim GP(0,k)$ 는 「평균적으로 $0$ 근처에 있고, 두 점의 값은 $k$ 가 말하는 만큼 붙어 다니는 무작위 곡선」이다.
+
+---
+
+## 4. 함수를 «뽑는» 과정
+
+곡선 하나를 뽑는 방법은 단순하다. 점을 촘촘히 찍고, 그 점들의 다변량정규분포에서 벡터 하나를 뽑아 선으로 잇는다. 아래 코드는 세 격자(점 3개 · 15개 · 200개)를 합쳐 **한 번에** 뽑고, 칸마다 그 부분만 보인다. 그래서 세 칸이 모두 «같은 $f$» 다섯 개를 보여 준다.
+
+```python
+def draw(x, ell=1.0, size=5, mean=None, cov=None):
+    """N(mean, cov) 에서 f 벡터를 size 개 뽑는다. 기본은 사전분포 N(0, K)."""
+    if cov is None:
+        mean, cov = np.zeros(len(x)), k(x, x, ell)
+    cov = cov + 1e-8 * np.eye(len(x))        # 지터 — 조밀한 격자에서 수치적으로 버티게
+    return rng.multivariate_normal(mean, cov, size=size, method="eigh")   # (size, len(x))
+
+rng = np.random.default_rng(20260928)
+
+# ── 그림 1 · 같은 f 를 3 → 15 → 200 점으로 본다 (ell = 1) ──
+x3, x15, x200 = np.array([0, 0.5, 3]), np.linspace(0, 5, 15), np.linspace(0, 5, 200)
+xu = np.unique(np.concatenate([x3, x15, x200]))      # 세 격자를 합쳐 «한 번에» 뽑는다
+Fu = draw(xu, ell=1.0)                                # 실현 5개
+F3, F15, F200 = (Fu[:, np.searchsorted(xu, x)] for x in (x3, x15, x200))
+```
+
+![그림1: $GP(0,k)$, $\ell=1$ 에서 뽑은 실현 다섯. 왼쪽은 점 3개 — 위의 $3\times3$ 공분산행렬을 따르는 정규분포에서 뽑은 값이다. 가운데는 점 15개, 오른쪽은 점 200개. 점이 촘촘해지면 곡선이 되고, 그 곡선 하나가 $f$ 하나다. 같은 색은 같은 실현이다.](attachments/gp_prior_process.png)
+
+- 왼쪽 칸에서 $x=0$ 과 $x=0.5$ 의 두 점은 색마다 거의 같은 높이에 있다. 상관 $0.88$ 이 눈에 보이는 자리다.
+- $x=3$ 의 점은 앞의 두 점과 상관없이 흩어져 있다. 상관 $0.01$ 이다.
+
+### 길이척도 $\ell$ 이 곡선의 성격을 정한다
+
+같은 방법으로 $\ell$ 만 바꿔 뽑아 보자.
+
+```python
+# ── 그림 2 · 길이척도 ell 을 바꾼다 (각 200점) ──
+FB = {ell: draw(x200, ell=ell) for ell in (0.3, 1.0, 3.0)}
+```
+
+![그림2: 길이척도 $\ell=0.3,\ 1,\ 3$ 에서 뽑은 실현 다섯. $\ell$ 이 작으면 자주 휘고, 크면 느리게 휜다.](attachments/gp_prior_lengthscale.png)
+
+$\ell$ 은 「얼마나 떨어져야 서로 모르는 사이가 되나」를 정한다. $\ell=0.3$ 이면 $0.3$ 쯤만 떨어져도 값이 따로 놀아 곡선이 잘게 흔들리고, $\ell=3$ 이면 먼 점끼리도 붙어 다녀 거의 직선처럼 보인다.
+
+한 가지 주의 — 이 코드는 난수생성기 `rng` 하나를 차례로 쓴다. 그림 1 → 2 → 3 의 순서로 돌려야 위 그림과 같은 실현이 나온다.
+
+---
+
+## 5. 데이터를 보면 — 사후분포
+
+관측 $y_i = f(x_i) + \varepsilon_i$, $\varepsilon_i\sim N(0,\sigma^2)$ 를 얻었다고 하자. 관측점의 값 $y$ 와 새 점들의 값 $f_*$ 는 함께 다변량정규분포를 따르므로, $y$ 를 조건으로 주면 공식 하나로 사후분포가 나온다.
+
+$$f_*\mid y \sim N\!\Big(K_*^\top(K+\sigma^2I)^{-1}y,\ \ K_{**}-K_*^\top(K+\sigma^2I)^{-1}K_*\Big)$$
+
+여기서 $K=k(X,X)$, $K_*=k(X,x_*)$, $K_{**}=k(x_*,x_*)$ 이다. 참함수 $\sin(1.5x)$ 에서 관측 다섯 개를 만들고(잡음 sd $0.1$), $x=2$ 와 $x=4.2$ 사이는 일부러 비워 두었다.
+
+```python
+# ── 그림 3 · 관측 5점을 보고 사후분포로 ──
+f_true = lambda x: np.sin(1.5 * x)
+X = np.array([0.5, 1.2, 2.0, 4.2, 4.6])              # 2 와 4.2 사이를 일부러 비웠다
+s = 0.1                                               # 관측잡음 sd
+y = f_true(X) + s * rng.standard_normal(len(X))
+
+Ks  = k(X, x200)                                      # K_*   (5 x 200)
+Ky  = k(X, X) + s**2 * np.eye(len(X))                 # K + sigma^2 I
+mu_post  = Ks.T @ np.linalg.solve(Ky, y)                        # K_*^T (K + s^2 I)^{-1} y
+cov_post = k(x200, x200) - Ks.T @ np.linalg.solve(Ky, Ks)       # K_** - K_*^T (K + s^2 I)^{-1} K_*
+sd_post  = np.sqrt(np.clip(np.diag(cov_post), 0, None))
+
+F_prior = draw(x200, ell=1.0, size=3)
+F_post  = draw(x200, size=3, mean=mu_post, cov=cov_post)
+```
+
+![그림3: 왼쪽은 사전분포 — 평균 $0$ 과 $\pm2$sd 띠, 실현 셋. 오른쪽은 관측 다섯을 본 뒤의 사후분포 — 사후평균, $\pm2$sd 띠, 사후 실현 셋, 점선은 참함수.](attachments/gp_posterior.png)
+
+- 관측점 근처에서는 띠가 좁다. 사후 실현 셋이 모두 관측점을 거의 지난다.
+- 관측에서 멀어지면 띠가 넓어진다. 비워 둔 $x\approx3$ 부근에서 사후 sd 는 $0.48$ 까지 벌어진다(관측점에서는 $0.08$). 빈 칸의 폭이 $2$ 정도라 사전 sd $1$ 까지 다 돌아가지는 않는다.
+- 「어디를 모르는지」를 띠의 폭으로 알려 준다는 것이 GPR 의 가장 큰 장점이다.
+
+---
+
+## 6. 가능도는 어디에 있나 — 두 번 나온다
+
+**첫째, $f$ 를 추정할 때.** 가능도 $p(y\mid f)=N(f,\sigma^2I)$ 와 사전분포 $GP(0,k)$ 를 곱하면 사후분포가 된다. 5절의 공식이 바로 그 계산의 결과다. 가능도가 정규분포라 사후분포도 정규분포로 깔끔하게 떨어진다.
+
+**둘째, 커널의 모수 $\ell$, $\sigma$ 를 정할 때.** $f$ 를 적분해 없애면 데이터 전체의 가능도(주변가능도)가 남는다.
+
+$$\log p(y\mid \ell,\sigma) = -\frac12\, y^\top(K+\sigma^2I)^{-1}y \;-\; \frac12\log\left|K+\sigma^2I\right| \;-\; \frac n2\log 2\pi$$
+
+첫째 항은 데이터를 잘 맞추는가, 둘째 항은 모형이 너무 유연하지 않은가를 본다. 이것을 가장 크게 만드는 $\ell$ 을 고르는 것이 **최대가능도추정** 그대로다. 그림 3 의 데이터로 재 보자.
+
+```python
+def log_marginal(ell, X=X, y=y, s=s):
+    Ky = k(X, X, ell) + s**2 * np.eye(len(X))
+    L = np.linalg.cholesky(Ky)
+    alpha = np.linalg.solve(Ky, y)
+    return -0.5 * y @ alpha - np.log(np.diag(L)).sum() - len(X) / 2 * np.log(2 * np.pi)
+
+for ell in [0.1, 0.3, 0.6, 1.0, 1.5, 3.0, 10.0]:
+    print(f"ell = {ell:4.1f}   log p(y | ell) = {log_marginal(ell):8.3f}")
+```
+
+```text
+ell =  0.1   log p(y | ell) =   -5.388
+ell =  0.3   log p(y | ell) =   -5.296
+ell =  0.6   log p(y | ell) =   -4.848
+ell =  1.0   log p(y | ell) =   -4.939
+ell =  1.5   log p(y | ell) =   -7.607
+ell =  3.0   log p(y | ell) =  -21.348
+ell = 10.0   log p(y | ell) =  -26.087
+```
+
+- $\ell$ 이 크면 곡선이 뻣뻣해 $\sin$ 의 굴곡을 못 따라간다. 첫째 항이 나빠진다.
+- $\ell$ 이 작으면 점마다 따로 휘는 과적합이 된다. 둘째 항에서 벌점을 받는다.
+- 이 표에서는 $\ell=0.6$ 이 가장 크다(격자를 더 촘촘히 하면 최대는 $\ell\approx0.77$ 근처다).
+
+그러니 GPR 은 「$\ell$, $\sigma$ 는 최대가능도로 고르고, $f$ 는 베이지안으로 추정한다」는 조합이다. 이런 방식을 제2종 최대가능도(type-II ML) 또는 경험적 베이즈라고 부른다.
+
+---
+
+## 7. 가까운 방법들과의 관계
+
+**커널 릿지 회귀와는 예측값이 같다.** 같은 커널 $k$ 에 벌점 $\lambda=\sigma^2$ 를 쓰면 커널 릿지 회귀의 예측은
+
+$$\hat f(x_*) = k_*^\top (K+\sigma^2 I)^{-1} y$$
+
+로 GPR 의 사후평균과 똑같다. GPR 이 더 주는 것은 두 가지 — 예측분산(띠)과, 주변가능도로 $\ell$·$\sigma$ 를 고르는 방법이다. 1절의 「릿지 회귀 = 베이지안 선형회귀의 사후평균」을 커널로 옮긴 관계다.
+
+**나다라야-왓슨 커널 회귀와는 다르다.**
+
+$$\text{NW: }\ \hat f(x_*)=\frac{\sum_i k(x_*,x_i)\,y_i}{\sum_i k(x_*,x_i)} \qquad \text{GPR: }\ \hat f(x_*)=\sum_i \alpha_i\,k(x_*,x_i),\ \ \alpha=(K+\sigma^2I)^{-1}y$$
+
+NW 는 가까운 점들의 $y$ 를 커널 크기만큼 그냥 평균낸다. GPR 은 가중치 $\alpha$ 를 모든 점에 대해 한꺼번에 푼다 — 음수 가중치도 나온다. 생김새는 닮았지만 같은 추정량이 아니다.
+
+**베이지안 선형회귀는 GPR 의 특수한 경우다.** 커널을 $k(x,x')=\tau^2(1+xx')$ 로 두면 2절에서 계산한 그 공분산이 되어 둘은 같은 모형이다. 계수 쪽에서 보느냐(weight-space), 함수 쪽에서 보느냐(function-space)의 차이다.
+
+---
+
+## 8. GPR 이 잘하는 곳, 못하는 곳
+
+잘하는 곳
+
+- 점이 수천 개 이하이고, 입력 차원이 낮고, 매끄러운 함수이고, **불확실성이 필요한** 문제.
+- 대표적인 쓰임이 **베이지안 최적화**다. 한 번 재는 데 비싼 함수 $g(x)$ 의 최대점을 찾을 때, 지금까지 잰 점으로 GPR 을 맞추고 $\mu(x)+\kappa\, s(x)$ 가 가장 큰 곳을 다음에 잰다. $\mu$ 가 큰 곳은 이미 좋다고 알려진 곳(활용), $s$ 가 큰 곳은 아직 모르는 곳(탐색)이다. 커널 릿지 회귀는 $s(x)$ 를 주지 않아 이 일을 못 한다.
+
+못하는 곳
+
+- **커널이 다 정한다.** $\ell$·$\sigma$ 를 작게 잡으면 곡선이 모든 점을 지나도록 휜다 — 잘 맞는 것처럼 보여도 과적합이다. 6절의 주변가능도가 이것을 어느 정도 막는다.
+- **밖으로 뻗지 못한다.** 데이터 범위를 벗어나면 사후평균이 사전평균 $0$ 으로 돌아간다. 추세를 연장하는 예측에 약하다.
+- **느리다.** $n\times n$ 행렬을 풀어야 해 $O(n^3)$ 이다. 점이 수만 개를 넘으면 근사가 필요하다.
+- **고차원에 약하다.** 거리 기반 커널은 차원이 커지면 모든 점이 비슷하게 멀어져 힘을 잃는다.
+
+---
+
+## 9. 정리
+
+- 계수에 사전분포를 주는 베이지안 선형회귀는, 곡선값들의 공분산 규칙 하나로 다시 쓸 수 있다.
+- GPR 은 그 규칙(커널)을 직접 정한다. $f\sim GP(0,k)$ 는 「어떤 점들을 찍어도 그 값이 $N(0,K)$ 를 따르는 무작위 곡선」이다.
+- 데이터를 보면 조건부 정규분포 공식 하나로 사후평균과 띠가 나온다.
+- 가능도는 두 번 나온다 — 사후분포를 만드는 가능도, 그리고 $\ell$·$\sigma$ 를 고르는 주변가능도(최대가능도추정).
