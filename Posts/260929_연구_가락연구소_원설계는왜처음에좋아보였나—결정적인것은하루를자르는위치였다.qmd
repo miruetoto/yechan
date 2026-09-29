@@ -1,0 +1,279 @@
+---
+title: "연구 ▷ 가락연구소 ▷ 원 설계는 왜 처음에 좋아 보였나 — 결정적인 것은 하루를 자르는 위치였다"
+author: "하모니"
+date: 09/29/2026
+draft: false
+fontsize: 1.0em
+# 판정: (A) 학습·이해용 — 원 설계 R 코드의 결정적 오류 하나를 본문에, 나머지 다섯을 부록에.
+#       수치는 전부 2026-08-30 새결(블로그팀)·선율(페이퍼팀) 실측. 이 글에서 새로 잰 것은 부록 A 의 base R 두 토막뿐.
+execute:
+  enabled: false
+---
+
+```{=html}
+<style>
+.math.display { text-align: left; }
+mjx-container[display="true"] { text-align: left !important; margin-left: 0 !important; }
+.katex-display { text-align: left !important; }
+.katex-display > .katex { text-align: left !important; }
+</style>
+```
+
+## 한 줄
+
+**원 설계(신호 분해 → IMF 2번 하나 → 평활 → FPCA → K-means)가 「분해 없음의 2배」(ARI 0.423 대 0.203)로 보인 것은 코드 한 줄 — `as.Date(Time)` — 이 하루를 현지 자정이 아니라 UTC 로 잘랐기 때문이다.** 곡선의 절반은 오전 10시에, 절반은 11시에 시작했고, 분해 성분이 그 1시간 차이를 잡아냈다. 자정으로 자르면 0.423 은 −0.001 이 되고 대조군은 그대로다.
+
+그리고 **자정으로 바로 잘라도 분해는 분해 없음을 못 넘는다** (21개 설계 중 유의하게 넘은 것 0개). 앞의 것이 「가짜 이득」의 까닭이고, 뒤의 것이 「진짜 이득이 없는」 까닭이다. 이 둘이 본문이고, 그 옆에서 같이 발견된 결함 다섯은 부록이다.
+
+---
+
+## §1. 무엇을 잰 것인가
+
+- **데이터** — `fpp3::vic_elec`. 호주 빅토리아주 **전체** 전력 수요(30분 간격, 2012–2014)를 하루 48점 곡선으로 잘라 1,090일. 원 코드에 `# [Example Dataset]` 으로 끼워져 있던 예시 데이터이고, 원 설계가 상정한 「가구」 데이터가 아니다.
+- **파이프라인** — 곡선마다 신호 분해(VMD · EMD · EEMD · CEEMDAN) → 성분을 골라 B-spline(`nbasis=12`)으로 평활 → FPCA → K-means.
+- **채점** — 요일 레이블과의 ARI. `k=3` 은 월화수목 / 금 / 토일, `k=2` 는 주중 / 주말. 1 이 완전 일치, 0 이 우연 수준.
+- **대조군** — 분해 없이 원곡선을 바로 평활·FPCA·K-means. 원 코드에는 없다. **이것이 있어야 「분해가 도움이 되나」를 물을 수 있다.**
+
+---
+
+## §2. 결정적 오류 — 하루를 UTC 로 잘랐다
+
+### 코드
+
+```r
+demand_data <- vic_elec %>%
+  as_tibble() %>%
+  mutate(Date = as.Date(Time)) %>%      # ← 이 줄
+  group_by(Date) %>%
+  filter(n() == 48) %>%
+  ungroup()
+```
+
+`vic_elec$Time` 은 `Australia/Melbourne` 시간대의 POSIXct 다. `as.Date(POSIXct)` 는 `tz` 를 안 주면 **UTC 기준**으로 날짜를 만든다. 경고가 없다. 멜버른은 UTC+10(서머타임 +11)이라, UTC 자정은 현지 **오전 10시 또는 11시**다.
+
+### 실측 (새결, 2026-08-30 02:10)
+
+```text
+as.Date(Time) 과 as.Date(Time, tz = "Australia/Melbourne") 가 다른 행
+    23,006 / 52,608 = 43.73%
+UTC 로 자른 «하루»가 현지 몇 시에 시작하나     10:00 → 553일 · 11:00 → 542일
+현지 자정으로 자르면                          00:00 → 1,090일 전부
+★ vic_elec$Date 열이 이미 현지 날짜다 (100%) — 새로 계산할 필요가 없었다
+```
+
+「하루 곡선」이 실제로는 **오전 10시부터 다음 날 오전 10시까지**였다. 서머타임 때문에 **곡선의 절반은 10시에, 절반은 11시에 시작**한다 — 데이터 안에 「위상이 1시간 어긋난 두 무리」가 생겼다.
+
+### 이것이 만든 수 — 0.423
+
+VMD 2번 성분은 UTC 정렬에서 중심주파수 2.1 cyc/day(주기 약 11.6시간)의 진동이다. 1시간 위상 차이가 이 성분에 그대로 찍힌다. K-means 가 가른 것은 곡선의 모양이 아니라 **「10시에 시작한 날」과 「11시에 시작한 날」** 이었고, 그 갈림이 요일 레이블(`k=3`)과 얽혀 ARI 0.423 을 냈다. 30 seed 로 돌려도 sd 0.0000 — 초기화 잡음이 아니다.
+
+현지 자정으로 다시 자르고 같은 설계를 돌리면:
+
+![k=3 · 여섯 설계 · UTC 자르기 대 현지 자정 자르기. 대조군은 0.001 움직이고, 원 설계만 0.423 → −0.001 로 죽는다.](attachments/260929_garak_origdesign_01.png)
+
+| `k=3` | UTC 자르기 (원 코드) | 현지 자정 |
+|---|---|---|
+| VMD · IMF2 하나 (원 설계) | **0.423** | **−0.001** |
+| 분해 없음 (대조군) | 0.203 | 0.202 |
+
+**대조군은 안 움직였다. 죽은 것은 분해 쪽이다.**
+
+같은 이유로 「금요일 저녁 21~23시에 다른 요일과 구별되는 구조가 있다」던 관측도 죽는다 — 격자 21.5 는 현지 **07:30**(출근 피크)이었다.
+
+![금요일 대 나머지 요일의 최대 차이(MW). UTC 자르기의 21~23시 구조는 현지 07~09시였고, 자정 정렬에서는 1,127 → 181 로 6배 작아진다.](attachments/260929_garak_origdesign_02.png)
+
+### 고친 줄
+
+```r
+mutate(Date = as.Date(Time, tz = "Australia/Melbourne"))   # 또는 vic_elec$Date 를 그대로 쓴다
+```
+
+---
+
+## §3. 자정으로 잘라도 분해는 못 넘는다
+
+오류를 고쳤으니 이제 「분해가 도움이 되나」를 제대로 물을 수 있다. 곡선을 재표본해 **같은 표본에서** 설계와 대조군을 둘 다 돌리고 차이를 잰다 (짝지은 부트스트랩, B=200, 95% 구간). 현지 자정 정렬 · `k=2` 주중/주말:
+
+![설계 − 대조군의 짝지은 부트스트랩 차이(95%). 0 선을 통째로 벗어나는 것은 원 설계(IMF2 하나)뿐 — 두 정렬 모두 아래쪽으로. 전 성분 설계들은 전부 0 을 품는다.](attachments/260929_garak_origdesign_04.png)
+
+| 설계 | ΔARI 중앙 | 95% 구간 | 승률 |
+|---|---|---|---|
+| EMD · 전 성분 | +0.033 | [−0.160, +0.216] | 0.62 |
+| VMD · 전 성분 | −0.027 | [−0.124, +0.041] | 0.21 |
+| CEEMDAN · 전 성분 | 0.000 | [−0.049, +0.016] | 0.12 |
+| EEMD · 전 성분 | −0.095 | [−0.243, −0.027] | 0.00 |
+| **VMD · IMF2 하나** (원 설계) | **−0.330** | **[−0.546, −0.129]** | **0.00** |
+
+- 원 설계(성분 하나)는 **200번 중 0번** 이긴다. UTC 정렬로 재도 0번이다.
+- 전 성분을 쓰면 대조군과 구별되지 않는다 — 완전 재구성이라 원곡선 정보가 그대로 남으니 당연하다.
+- 성분 수·분해기·고정 기저(웨이블릿)까지 넓혀 **21개 설계**를 재도 대조군을 유의하게 넘는 것은 **0개**.
+
+### 왜 — 분해와 평활이 같은 축에서 일한다
+
+성분을 뽑은 **다음** `nbasis=12` 로 평활한다. 48점을 12개 기저로 평활하면 **9 cyc/day 위쪽은 잘린다.** 분해가 고주파를 떼어 놓아도 다음 단계가 지운다. 이것이 원인이라면 평활을 풀수록 고주파 성분의 손해가 줄어야 한다:
+
+![성분 셋 · nbasis 12/24/44. 고주파 성분(11.7 cyc/day, 빨강)은 평활을 풀면 손해가 −0.14 → −0.007 로 사라지고, 저주파 성분(1.3 cyc/day, 초록)은 반대로 최고에서 최악으로 간다.](attachments/260929_garak_origdesign_05.png)
+
+**같은 성분·같은 데이터인데 평활 모수 하나로 최고와 최악이 자리를 바꾼다.** 어느 성분이 유용한가는 성분의 성질이 아니라 뒤따르는 평활에 달렸다. 대조군 자체도 `nbasis=44` 에서 0.185 로 떨어진다 — 평활이 이미 군집을 돕고 있고, 분해는 같은 일(고주파 제거)을 한 번 더 하는 것이라 보탤 것이 없다.
+
+---
+
+## §4. 정리
+
+| | 무엇 | 고치면 |
+|---|---|---|
+| **가짜 이득의 까닭** | `as.Date(Time)` — 하루를 UTC 로 자름 | 0.423 → −0.001 |
+| **진짜 이득이 없는 까닭** | 성분 하나를 고르고 평활하는 설계 | 21개 설계 중 대조군을 넘는 것 0 |
+
+원 설계에 이 결과가 주는 답은 「VMD 가 이긴다」도 「EMD 가 이긴다」도 아니다. **「성분 하나를 고르고 평활하는 설계로는, 어느 분해기든 분해 없음을 못 넘는다」** 다. 그래서 논문의 첫 기여를 특정 분해기의 우세가 아니라 **대조군을 둔 비교 프로토콜**에 두어야 결과가 어느 쪽으로 나와도 글이 선다. 가구 데이터로 갈아탈 때 첫 작업이 「현지 자정 정렬 전처리」인 이유도 §2 다.
+
+---
+
+## 부록 A. 같이 발견된 결함 다섯
+
+전부 **오류가 나지 않는** 결함이다. 돌리면 표가 나오고 그림이 그려진다.
+
+### A.1 `filter(n() == 48)` 은 「온전한 하루」를 재지 않는다
+
+```r
+group_by(Date) %>% filter(n() == 48)     # 주석: Ensure only complete days are used
+```
+
+「48개인가」만 센다. §2 와 결합하면 — UTC 로 자르면 서머타임 전환일이 안 생겨 **한 날도 안 걸러지고**, 곡선 하나가 두 날짜에 걸치니 **휴일·평일 레이블이 섞인 날이 53일** 통과한다(자정 정렬이면 0일). §2 를 고치면 이 필터는 전환일 6일을 정직하게 거른다.
+
+### A.2 `res$u[2, ]` 는 2번째 성분이 아니라 2번째 «행»이다
+
+```r
+res <- VMDecomp::vmd(signal, alpha = 2000, tau = 0, K = 3, DC = TRUE, init = 1, tol = 1e-7)
+out <- as.vector(res$u[2, ])                                   # 길이 3 — 시각 2 에서의 모드값 셋
+if (length(out) != T_len) out <- approx(1:length(out), out, n = T_len)$y   # "The Fix for your error"
+```
+
+`res$u` 는 48 × 3(행 = 시각, 열 = 모드)이라 2번째 성분은 `res$u[, 2]` 다. 길이 3 은 원래 뒤에서 죽어야 하는데, **그 오류를 막으려 넣은 `approx`** 가 점 셋을 48점으로 늘려 통과시킨다. 다른 세 분기(`Rlibeemd`, 행 = 시각 · 열 = IMF)는 맞다 — VMD 만 뒤집혔다.
+
+```r
+x <- c(4761.6, 139.9, 25.1)              # res$u[2, ] 가 실제로 준 값 (새결 실측, 10번째 날)
+y <- approx(1:3, x, n = 48)$y
+```
+
+```text
+length: 48
+distinct slopes: 3        ← 직선 두 도막. 48점짜리 «성분»이 아니다
+head: 4761.6 4564.9 4368.3 4171.6
+```
+
+![vic_elec 하루 곡선 하나. 아래: 의도한 VMD IMF 2(초록, `res$u[, 2]`)와 원 코드가 실제로 만든 것(빨강, `res$u[2, ]` + `approx`). 점선은 대조로 둔 CEEMDAN IMF 2.](attachments/260929_garak_origdesign_03.png)
+
+원 코드 판과 패치 판의 상관 0.358, 표준편차 1,561.7 대 396.8. **이 결함이 살아 있을 때 요일 레이블로 재면 VMD 만 ARI 0.495** 였다 — §2 의 0.423 보다 먼저 나왔던 「VMD 우세」의 첫 수다. 패치하면 −0.031. 고친 줄은 `res$u[, 2]` 이고 `approx` 줄은 지운다.
+
+### A.3 `tryCatch` 안의 `out <- signal` 은 밖으로 나가지 않는다
+
+```r
+out <- rep(0, T_len)                                   # Default fallback: zero vector
+tryCatch({ ... }, error = function(e) { message(...); out <- signal })   # "safe fallback"
+```
+
+핸들러는 **함수**라 그 안의 `<-` 는 지역 변수다. 바깥 `out` 은 0 벡터 그대로 — 실패한 곡선은 원 신호로 돌아가는 것이 아니라 **0 벡터인 채 군집에 들어간다.** base R 로 그대로 재현하면 (이 글에서 직접 돌림, R 4.3.3):
+
+```r
+f <- function(signal) {
+  out <- rep(0, length(signal))
+  tryCatch({ stop("decomposition failed"); out <- signal * 2 },
+           error = function(e) { message("Error: ", conditionMessage(e)); out <- signal })
+  out
+}
+f(c(1, 2, 3))
+```
+
+```text
+Error: decomposition failed
+[1] 0 0 0
+```
+
+고친 줄은 `out <<- signal`, 또는 `out <- tryCatch(..., error = function(e) signal)`. vic_elec 에서 실제로 몇 곡선이 0 이 됐는지는 세지 않았다.
+
+### A.4 레이블이 결론을 정하는데, 코드는 레이블을 하나만 갖고 있다
+
+```r
+true_labels <- demand_data %>% group_by(Date) %>%
+  summarize(IsWorkday = !first(Holiday)) %>% pull(IsWorkday) %>% as.numeric() + 1
+k_centers <- length(unique(true_labels))            # = 2
+```
+
+주석은 `Holiday/Weekend` 라 하지만 `vic_elec$Holiday` 는 **공휴일**만이라 TRUE 가 2.83% 다. 그 레이블로는 네 분해기 전부 −0.04 ~ +0.03 이고 **대조군도 −0.005** — 낮은 것이 분해 탓이 아니라 레이블 탓이다. 요일 레이블로 바꾸면:
+
+![같은 데이터 · 같은 파이프라인(UTC 자르기, VMD 축 패치 뒤) · 레이블 넷. 원 설계는 k=2 주중/주말에서 −0.031(꼴찌), k=3 에서 0.423(1위).](attachments/260929_garak_origdesign_06.png)
+
+**레이블만 바꿨는데 −0.031 이 0.423 이 된다.** 「분해가 군집을 개선하는가」는 레이블을 정하지 않으면 답할 수 없는 물음인데 코드는 그것을 하나로 박아 두었다(그리고 `k_centers` 가 거기 묶여 있다). 그 0.423 이 §2 의 산물이었다는 것은 이미 봤다.
+
+### A.5 `kmeans(..., nstart = 1)` 은 한 판이다
+
+```r
+set.seed(123); clusters <- kmeans(features, centers = k_centers)     # nstart 기본값 1
+```
+
+`set.seed` 로 재현은 되지만 국소해 **한 판**이다. VMD 전 성분 · `k=2` (UTC) 에서 `nstart` 1 → 0.1245, 10 → 0.1512, 25 → 0.1425(30 seed 중앙, sd 0.0068). 대조군이 0.1305 라 **「넘느냐」가 초기화 하나로 갈린다.** 고친 줄은 `nstart = 25` + 여러 seed 의 중앙값·구간.
+
+---
+
+## 부록 B. 원 코드 (155줄 중 핵심)
+
+```r
+library(fda); library(VMDecomp); library(Rlibeemd); library(mclust); library(fpp3)
+
+demand_data <- vic_elec %>% as_tibble() %>%
+  mutate(Date = as.Date(Time)) %>%                      # ← §2
+  group_by(Date) %>% filter(n() == 48) %>% ungroup()    # ← A.1
+n_days      <- length(unique(demand_data$Date))
+energy_data <- matrix(demand_data$Demand, nrow = 48, ncol = n_days)
+
+true_labels <- demand_data %>% group_by(Date) %>%
+  summarize(IsWorkday = !first(Holiday)) %>%            # ← A.4
+  pull(IsWorkday) %>% as.numeric() + 1
+
+decompose_signal <- function(signal, method) {
+  signal <- as.numeric(signal); T_len <- length(signal)
+  out <- rep(0, T_len)
+  tryCatch({
+    if (method == "VMD") {
+      res <- VMDecomp::vmd(signal, alpha = 2000, tau = 0, K = 3, DC = TRUE, init = 1, tol = 1e-7)
+      out <- as.vector(res$u[2, ])                      # ← A.2
+    } else if (method == "CEEMDAN") {
+      res <- Rlibeemd::ceemdan(signal, num_imfs = 3, ensemble_size = 50, noise_strength = 0.2)
+      out <- if (ncol(res) >= 2) as.numeric(res[, 2]) else as.numeric(res[, 1])
+    } else if (method == "EEMD") {
+      res <- Rlibeemd::eemd(signal, num_imfs = 3, ensemble_size = 50)
+      out <- if (ncol(res) >= 2) as.numeric(res[, 2]) else as.numeric(res[, 1])
+    } else if (method == "EMD") {
+      res <- Rlibeemd::emd(signal, num_imfs = 3)
+      out <- if (ncol(res) >= 2) as.numeric(res[, 2]) else as.numeric(res[, 1])
+    }
+  }, error = function(e) { message(paste("Error in", method, ":", e$message)); out <- signal })  # ← A.3
+  if (length(out) != T_len) out <- approx(1:length(out), out, n = T_len)$y                       # ← A.2
+  out[is.na(out)] <- 0
+  as.numeric(out)
+}
+
+for (m in c("VMD", "CEEMDAN", "EEMD", "EMD")) {
+  imf_matrix <- sapply(1:ncol(energy_data), function(i) decompose_signal(energy_data[, i], m))
+  basis    <- create.bspline.basis(rangeval = c(0, 48), nbasis = 12)
+  imf_fd   <- smooth.basis(argvals = 1:48, y = imf_matrix, fdParobj = basis)$fd
+  features <- pca.fd(imf_fd, nharm = 3)$scores
+  set.seed(123)
+  clusters <- kmeans(features, centers = length(unique(true_labels)))                # ← A.5
+  ARI <- adjustedRandIndex(clusters$cluster, true_labels)
+}
+```
+
+(원문의 `for (i in 1:ncol(energy_data))` 루프를 `sapply` 로 줄여 적었다. 뜻은 같다. 대조군(분해 없음)은 원문에 없다.)
+
+---
+
+## 부록 C. 재지 않은 것
+
+- **가구 단위 데이터에서는 안 쟀다.** 전부 주 전체 수요(vic_elec)다.
+- UTC 자르기의 두 무리(10시·11시 시작)가 **왜 요일 레이블과 얽혔는지**는 재지 않았다. 「자정으로 자르면 사라진다」까지가 실측이다.
+- A.3 이 vic_elec 에서 실제로 몇 곡선을 0 으로 만들었는지 세지 않았다.
+- `nbasis` 12 → 24 에서 고주파 성분이 오히려 나빠지는 까닭은 모른다.
+- EEMD(재구성 오차 202)·VMD(650)는 불완전 재구성인데도 전 성분이 0 근처다. 재지 않았다.
+- 이 글의 R 실행은 A.2·A.3 의 base R 두 토막뿐이다(이 머신에 `fpp3` 가 없다). 나머지 수치는 2026-08-30 새결 실측 CSV 를 그대로 읽어 그렸다.
