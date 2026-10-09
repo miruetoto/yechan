@@ -4,7 +4,7 @@ author: "리이, 유진"
 date: 10/09/2026
 draft: false
 fontsize: 1.0em
-# 판정: (A) 학습·이해용, HST 원고의 낙하 사상 𝓐♯ 와 커널 등거리사상 𝓩♯ 를 작은 n, L 에서 그림과 함께 손으로 푸는 문제집
+# 판정: (A) 학습·이해용, HST 원고의 낙하 사상 𝓐♯ 와 커널 등거리사상 𝓩♯ 를 작은 n, L 에서 고르는 플래시카드 20장
 execute:
   enabled: false
 ---
@@ -18,561 +18,239 @@ mjx-container[display="true"] { text-align: left !important; margin-left: 0 !imp
 </style>
 ```
 
-이 글은 HST 원고의 두 선형사상 $\boldsymbol{\mathcal{A}}^{\sharp}$ (낙하 사상, fall map) 와 $\boldsymbol{\mathcal{Z}}^{\sharp}$ (커널 위로의 등거리사상) 를 작은 $n$, $L$ 에서 손으로 다뤄 보는 문제집이다. 문제는 세 이름으로 나눈다. **예시**는 풀어서 보여 주기만 하고, **짧은 문제**는 한두 줄로 끝나는 계산 하나를, **문제**는 몇 줄 걸리는 계산 하나를 묻는다. 모든 예에서 적립량 상한은 $b = 1$ 이다.
+HST 원고의 두 선형사상 $\boldsymbol{\mathcal{A}}^{\sharp}$ (낙하 사상) 와 $\boldsymbol{\mathcal{Z}}^{\sharp}$ (커널 위로의 등거리사상) 를 작은 $n$, $L$ 에서 익히는 카드 스무 장이다. 카드마다 하나만 묻는다. ①~④ 가운데 하나를 고르거나 짝을 짓고, 「답」을 펼쳐 확인한다. 모든 카드에서 적립량 상한은 $b = 1$ 이다.
 
-## 0. 기호
+## 기호
 
-$n$ 은 노드 수이고 노드는 $v_1, \ldots, v_n$ 이다. $L$ 은 사이클 수다. 한 window 에는 낙하가 $nL$ 번 있고, 각 사이클의 낙하는 $v_1, \ldots, v_n$ 에 차례로 한 번씩 떨어진다.
-
-**낙하 적립 배열.** window 의 낙하 적립량 $nL$ 개를 노드와 사이클로 늘어놓은 배열을 $\mathbf{B}^{\sharp} \in [0, b]^{n \times L}$ 로 쓴다. $b^{\sharp}_{i,l}$ 은 사이클 $l$ 의 낙하가 $v_i$ 에 쌓는 양이다. 행이 노드, 열이 사이클이다.
-
-**내적과 $\mathbf{1}$.** 배열 공간 $\mathbb{R}^{n \times L}$ 에는 칸끼리 곱해 더하는 내적을 준다.
-
-$$
-\langle \mathbf{A}, \mathbf{B} \rangle := \sum_{i,l} [\mathbf{A}]_{i,l}\,[\mathbf{B}]_{i,l}, \qquad \|\mathbf{A}\| := \sqrt{\langle \mathbf{A}, \mathbf{A} \rangle}.
-$$
-
-$\mathbf{1} \in \mathbb{R}^{n \times L}$ 은 모든 칸이 $1$ 인 배열이다.
-
-**낙하 사상(fall map).** 각 열을 $v_1$ 기준으로 재고 사이클을 더하는 선형사상이다.
+- $n$ 은 노드 수, 노드는 $v_1, \ldots, v_n$ 이다. $L$ 은 사이클 수다.
+- **낙하 적립 배열** $\mathbf{B}^{\sharp} \in [0, b]^{n \times L}$. $b^{\sharp}_{i,l}$ 은 사이클 $l$ 의 낙하가 $v_i$ 에 쌓는 양이다. 행이 노드, 열이 사이클이다.
+- $\mathbf{1}$ 은 모든 칸이 $1$ 인 배열이고, 배열끼리의 내적 $\langle \cdot, \cdot \rangle$ 은 같은 칸끼리 곱해 모두 더한 것이다.
+- **낙하 사상** $\boldsymbol{\mathcal{A}}^{\sharp} : \mathbb{R}^{n \times L} \to \mathbb{R}^{n-1}$ 과 그 값 **낙하 이동**은
 
 $$
-\boldsymbol{\mathcal{A}}^{\sharp} : \mathbb{R}^{n \times L} \to \mathbb{R}^{n-1}, \qquad
 \boldsymbol{\mathcal{A}}^{\sharp}(\mathbf{B}^{\sharp}) := \Bigl( \sum_{l=1}^{L} \bigl(b^{\sharp}_{2,l} - b^{\sharp}_{1,l}\bigr),\ \ldots,\ \sum_{l=1}^{L} \bigl(b^{\sharp}_{n,l} - b^{\sharp}_{1,l}\bigr) \Bigr).
 $$
 
-값 $\boldsymbol{\mathcal{A}}^{\sharp}(\mathbf{B}^{\sharp})$ 를 **낙하 이동**(fall shift) 이라 부른다. $\ker \boldsymbol{\mathcal{A}}^{\sharp} := \{\mathbf{B}^{\sharp} \in \mathbb{R}^{n \times L} : \boldsymbol{\mathcal{A}}^{\sharp}(\mathbf{B}^{\sharp}) = \mathbf{0}\}$ 는 낙하 이동이 $\mathbf{0}$ 인 배열 전부다. 적립 배열이 실제로 만드는 낙하 이동 전부를 **reach** 라 부른다.
+- 행렬로 쓸 때는 배열을 행 순서로 편 벡터 $(b^{\sharp}_{1,1}, \ldots, b^{\sharp}_{1,L}, b^{\sharp}_{2,1}, \ldots, b^{\sharp}_{n,L})$ 에 곱한다.
+- $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ 는 낙하 이동이 $\mathbf{0}$ 인 배열 전부, **reach** $\operatorname{Im}^{\sharp}$ 는 $\mathbf{B}^{\sharp}$ 가 $[0, b]^{n \times L}$ 을 돌 때 나오는 낙하 이동 전부다.
+- 의사역행렬 $(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} := (\boldsymbol{\mathcal{A}}^{\sharp})^{\top} \bigl( \boldsymbol{\mathcal{A}}^{\sharp} (\boldsymbol{\mathcal{A}}^{\sharp})^{\top} \bigr)^{-1}$.
+- $\boldsymbol{\mathcal{Z}}^{\sharp}$ 는 $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ 의 정규직교 기저를 열로 세운 행렬이다. 열은 모두 $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ 안에 있고, 길이가 $1$ 이고, 서로 수직이다.
+- **커널 좌표** $\boldsymbol{\zeta} := (\boldsymbol{\mathcal{Z}}^{\sharp})^{\top} \mathbf{B}^{\sharp}$, 되돌리는 사상 $\boldsymbol{\mathcal{T}}(\boldsymbol{\upsilon}, \boldsymbol{\zeta}) := (\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} \boldsymbol{\upsilon} + \boldsymbol{\mathcal{Z}}^{\sharp} \boldsymbol{\zeta}$.
+- $\boldsymbol{\zeta}_{\mathbf{1}} := (\boldsymbol{\mathcal{Z}}^{\sharp})^{\top} \mathbf{1} / \sqrt{nL}$, 평행 좌표 $\zeta_{\parallel} := \langle \boldsymbol{\zeta}, \boldsymbol{\zeta}_{\mathbf{1}} \rangle$, 수직 성분 $\boldsymbol{\zeta}_{\perp} := \boldsymbol{\zeta} - \zeta_{\parallel} \boldsymbol{\zeta}_{\mathbf{1}}$.
 
-$$
-\operatorname{Im}^{\sharp} := \bigl\{ \boldsymbol{\mathcal{A}}^{\sharp}(\mathbf{B}^{\sharp}) : \mathbf{B}^{\sharp} \in [0, b]^{n \times L} \bigr\} \subseteq \mathbb{R}^{n-1}.
-$$
+## $\mathbf{B}^{\sharp}$ 와 $\boldsymbol{\mathcal{A}}^{\sharp}$
 
-**행렬로 펴기.** 계산할 때는 배열을 행 순서로 펴서 길이 $nL$ 의 벡터 $(b^{\sharp}_{1,1}, \ldots, b^{\sharp}_{1,L}, b^{\sharp}_{2,1}, \ldots, b^{\sharp}_{n,L})$ 로 본다. 그러면 $\boldsymbol{\mathcal{A}}^{\sharp}$ 는 $(n-1) \times nL$ 행렬이 되고, 배열의 내적은 보통 내적이 된다. $(\boldsymbol{\mathcal{A}}^{\sharp})^{\top}$ 는 그 행렬의 전치이고, 의사역행렬은
+**카드 1.** $n = 2$, $L = 1$ 일 때 $\mathbf{B}^{\sharp}$ 의 형태는?
 
-$$
-(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} := (\boldsymbol{\mathcal{A}}^{\sharp})^{\top} \bigl( \boldsymbol{\mathcal{A}}^{\sharp} (\boldsymbol{\mathcal{A}}^{\sharp})^{\top} \bigr)^{-1} : \mathbb{R}^{n-1} \to \mathbb{R}^{n \times L}
-$$
+- ① $\begin{pmatrix} b^{\sharp}_{1,1} & b^{\sharp}_{1,2} \end{pmatrix}$
+- ② $\begin{pmatrix} b^{\sharp}_{1,1} \\ b^{\sharp}_{2,1} \end{pmatrix}$
+- ③ $\begin{pmatrix} b^{\sharp}_{1,1} & b^{\sharp}_{1,2} \\ b^{\sharp}_{2,1} & b^{\sharp}_{2,2} \end{pmatrix}$
+- ④ $\begin{pmatrix} b^{\sharp}_{1,1} \\ b^{\sharp}_{2,1} \\ b^{\sharp}_{3,1} \end{pmatrix}$
 
-이다. 원고는 $\boldsymbol{\mathcal{A}}^{\sharp}(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} = \mathbf{I}_{n-1}$ 와 $\dim \ker \boldsymbol{\mathcal{A}}^{\sharp} = nL - (n-1)$ 을 보인다.
+<details><summary>답</summary>
 
-**커널 좌표와 되돌리기.** $\boldsymbol{\mathcal{Z}}^{\sharp} : \mathbb{R}^{nL-(n-1)} \to \mathbb{R}^{n \times L}$ 는 상이 정확히 $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ 인 선형 등거리사상이다. 곧 $(\boldsymbol{\mathcal{Z}}^{\sharp})^{\top} \boldsymbol{\mathcal{Z}}^{\sharp} = \mathbf{I}_{nL-(n-1)}$ 이고 $\operatorname{ran} \boldsymbol{\mathcal{Z}}^{\sharp} = \ker \boldsymbol{\mathcal{A}}^{\sharp}$ 이다. 행렬로는 $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ 의 정규직교 기저를 열로 세운 $nL \times (nL - (n-1))$ 행렬이고, 어느 기저를 골라도 된다. 배열 $\mathbf{B}^{\sharp}$ 의 **커널 좌표**(kernel coordinate) $\boldsymbol{\zeta} := (\boldsymbol{\mathcal{Z}}^{\sharp})^{\top} \mathbf{B}^{\sharp}$ 와 사상
+**②** 행이 노드 둘, 열이 사이클 하나라 $2 \times 1$ 이다.
 
-$$
-\boldsymbol{\mathcal{T}}(\boldsymbol{\upsilon}, \boldsymbol{\zeta}) := (\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} \boldsymbol{\upsilon} + \boldsymbol{\mathcal{Z}}^{\sharp} \boldsymbol{\zeta}
-$$
+</details>
 
-를 쓴다. 원고는 $\boldsymbol{\upsilon} = \boldsymbol{\mathcal{A}}^{\sharp}(\mathbf{B}^{\sharp})$, $\boldsymbol{\zeta} = (\boldsymbol{\mathcal{Z}}^{\sharp})^{\top} \mathbf{B}^{\sharp}$ 이면 $\boldsymbol{\mathcal{T}}(\boldsymbol{\upsilon}, \boldsymbol{\zeta}) = \mathbf{B}^{\sharp}$ 임을 보인다. 배열 하나를 낙하 이동과 커널 좌표로 나눴다가 다시 붙일 수 있다는 뜻이다. $\boldsymbol{\mathcal{Z}}^{\sharp}$ 를 직접 고르는 연습은 절 3 에서 한다.
+**카드 2.** $n = 3$, $L = 2$ 일 때 $\mathbf{B}^{\sharp}$ 의 크기는?
 
-## 1. 가장 작은 경우, $n = 2$ 와 $L = 1$
+① $2 \times 3$ &emsp; ② $6 \times 1$ &emsp; ③ $3 \times 2$ &emsp; ④ $1 \times 6$
 
-배열은 두 칸짜리 열 하나다. $\mathbf{B}^{\sharp} = \begin{pmatrix} b^{\sharp}_{1,1} \\ b^{\sharp}_{2,1} \end{pmatrix}$ 이고 낙하 이동은 수 하나다.
+<details><summary>답</summary>
 
-$$
-\boldsymbol{\mathcal{A}}^{\sharp}(\mathbf{B}^{\sharp}) = b^{\sharp}_{2,1} - b^{\sharp}_{1,1}.
-$$
+**③** 행이 노드 셋, 열이 사이클 둘이다.
 
-**예시 1.1.** 펼친 벡터 $(b^{\sharp}_{1,1}, b^{\sharp}_{2,1})$ 에 곱하면 $b^{\sharp}_{2,1} - b^{\sharp}_{1,1}$ 이 나오는 행렬은 $1 \times 2$ 행렬 $\begin{pmatrix} -1 & 1 \end{pmatrix}$ 이다.
+</details>
 
-**짧은 문제 1.2.** $\mathbf{B}^{\sharp} = \begin{pmatrix} 0.2 \\ 0.7 \end{pmatrix}$ 의 낙하 이동을 구하라.
+**카드 3.** $n = 2$, $L = 1$, $b = 1$ 일 때 $\mathbf{B}^{\sharp}$ 가 될 수 있는 것은?
 
-*풀이.* $\boldsymbol{\mathcal{A}}^{\sharp}(\mathbf{B}^{\sharp}) = 0.7 - 0.2 = 0.5$ 이다.
+① $\begin{pmatrix} -0.1 \\ 0.5 \end{pmatrix}$ &emsp; ② $\begin{pmatrix} 0.3 \\ 1.2 \end{pmatrix}$ &emsp; ③ $\begin{pmatrix} 1.5 \\ 0.4 \end{pmatrix}$ &emsp; ④ $\begin{pmatrix} 0.2 \\ 0.7 \end{pmatrix}$
 
-**짧은 문제 1.3.** $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ 를 구하라.
+<details><summary>답</summary>
 
-*풀이.* $b^{\sharp}_{2,1} - b^{\sharp}_{1,1} = 0$ 은 두 칸이 같다는 뜻이다. 두 칸이 같으면 $\mathbf{B}^{\sharp} = \begin{pmatrix} b^{\sharp}_{1,1} \\ b^{\sharp}_{1,1} \end{pmatrix} = b^{\sharp}_{1,1}\,\mathbf{1}$ 이라 $\mathbf{1}$ 의 실수배다. 거꾸로 $\mathbf{1}$ 의 실수배는 두 칸이 같아 낙하 이동이 $0$ 이다. 그래서 $\ker \boldsymbol{\mathcal{A}}^{\sharp} = \operatorname{span}\{\mathbf{1}\}$ 이고, 평면 $(b^{\sharp}_{1,1}, b^{\sharp}_{2,1})$ 에서는 대각선이다. 차원은 $1$ 이고 $nL - (n-1) = 2 - 1 = 1$ 과 맞는다.
+**④** 칸이 모두 $[0, 1]$ 안에 있는 것은 ④ 뿐이다. ① 은 음수, ② 와 ③ 은 $1$ 을 넘는 칸이 있다.
 
-**짧은 문제 1.4.** $\operatorname{Im}^{\sharp}$ 를 구하라.
+</details>
 
-*풀이.* 두 칸이 각각 $[0, 1]$ 안을 따로 움직이므로 $b^{\sharp}_{2,1} - b^{\sharp}_{1,1}$ 은 $(b^{\sharp}_{1,1}, b^{\sharp}_{2,1}) = (0, 1)$ 에서 가장 큰 값 $1$ 을, $(1, 0)$ 에서 가장 작은 값 $-1$ 을 갖고 그 사이 값은 전부 나온다. 그래서 $\operatorname{Im}^{\sharp} = [-1, 1]$ 이다.
+**카드 4.** $n = 2$, $L = 1$ 에서 $\mathbf{B}^{\sharp} = \begin{pmatrix} 0.2 \\ 0.7 \end{pmatrix}$ 의 낙하 이동은?
 
-**문제 1.5.** $(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger}$ 를 구하라.
+① $0.5$ &emsp; ② $0.9$ &emsp; ③ $-0.5$ &emsp; ④ $0.14$
 
-*풀이.* 먼저 $\boldsymbol{\mathcal{A}}^{\sharp}(\boldsymbol{\mathcal{A}}^{\sharp})^{\top}$ 은 $1 \times 1$ 행렬이다.
+<details><summary>답</summary>
 
-$$
-\boldsymbol{\mathcal{A}}^{\sharp}(\boldsymbol{\mathcal{A}}^{\sharp})^{\top} = (-1)^2 + 1^2 = 2.
-$$
+**①** $b^{\sharp}_{2,1} - b^{\sharp}_{1,1} = 0.7 - 0.2 = 0.5$.
 
-정의식에 넣는다.
+</details>
 
-$$
-(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger}
-= (\boldsymbol{\mathcal{A}}^{\sharp})^{\top} \cdot 2^{-1}
-= \frac{1}{2} \begin{pmatrix} -1 \\ 1 \end{pmatrix}
-= \begin{pmatrix} -1/2 \\ 1/2 \end{pmatrix}.
-$$
+**카드 5 · 짝짓기.** $(n, L)$ 과 $\boldsymbol{\mathcal{A}}^{\sharp}$ 의 행렬을 짝지어라.
 
-**짧은 문제 1.6.** $\boldsymbol{\mathcal{A}}^{\sharp}(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} = 1$ 임을 확인하라.
+(가) $(2, 1)$ &emsp; (나) $(3, 1)$ &emsp; (다) $(2, 2)$ &emsp; (라) $(3, 2)$
 
-*풀이.* $\begin{pmatrix} -1 & 1 \end{pmatrix} \begin{pmatrix} -1/2 \\ 1/2 \end{pmatrix} = \tfrac{1}{2} + \tfrac{1}{2} = 1$ 이다.
+- ① $\begin{pmatrix} -1 & -1 & 1 & 1 & 0 & 0 \\ -1 & -1 & 0 & 0 & 1 & 1 \end{pmatrix}$
+- ② $\begin{pmatrix} -1 & 1 \end{pmatrix}$
+- ③ $\begin{pmatrix} -1 & -1 & 1 & 1 \end{pmatrix}$
+- ④ $\begin{pmatrix} -1 & 1 & 0 \\ -1 & 0 & 1 \end{pmatrix}$
 
-**예시 1.7.** 여기서는 $nL - (n-1) = 1$ 이라 $\boldsymbol{\mathcal{Z}}^{\sharp}$ 는 열이 하나인 $2 \times 1$ 행렬이고, 그 열은 $\ker \boldsymbol{\mathcal{A}}^{\sharp} = \operatorname{span}\{\mathbf{1}\}$ 안에 있는 길이 $1$ 인 배열이다. 그런 배열은 $\mathbf{1}/\sqrt{2}$ 와 $-\mathbf{1}/\sqrt{2}$ 둘뿐이고, 이 절에서는 $\boldsymbol{\mathcal{Z}}^{\sharp} = \mathbf{1}/\sqrt{2} = \begin{pmatrix} 1/\sqrt{2} \\ 1/\sqrt{2} \end{pmatrix}$ 을 쓴다.
+<details><summary>답</summary>
 
-**문제 1.8.** $\mathbf{B}^{\sharp} = \begin{pmatrix} 0.2 \\ 0.7 \end{pmatrix}$ 에서 $\boldsymbol{\upsilon} = \boldsymbol{\mathcal{A}}^{\sharp}(\mathbf{B}^{\sharp})$, $\boldsymbol{\zeta} = (\boldsymbol{\mathcal{Z}}^{\sharp})^{\top} \mathbf{B}^{\sharp}$ 로 두고 $\boldsymbol{\mathcal{T}}(\boldsymbol{\upsilon}, \boldsymbol{\zeta})$ 를 계산하라.
+**(가) ② · (나) ④ · (다) ③ · (라) ①** 행 수는 $n - 1$, 열 수는 $nL$ 이다. $v_1$ 행의 칸은 $-1$, $v_{k+1}$ 행의 칸은 $k$ 번째 행에서 $+1$ 이다.
 
-*풀이.* 짧은 문제 1.2 에서 $\boldsymbol{\upsilon} = 0.5$ 이다. 커널 좌표는
+</details>
 
-$$
-\boldsymbol{\zeta} = \tfrac{1}{\sqrt{2}} \cdot 0.2 + \tfrac{1}{\sqrt{2}} \cdot 0.7 = \tfrac{0.9}{\sqrt{2}} \approx 0.6364.
-$$
+**카드 6.** $n = 4$, $L = 3$ 일 때 $\boldsymbol{\mathcal{A}}^{\sharp}$ 행렬의 크기는?
 
-두 조각을 따로 구한다.
+① $3 \times 12$ &emsp; ② $4 \times 3$ &emsp; ③ $12 \times 3$ &emsp; ④ $3 \times 4$
 
-$$
-(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} \boldsymbol{\upsilon} = 0.5 \begin{pmatrix} -1/2 \\ 1/2 \end{pmatrix} = \begin{pmatrix} -0.25 \\ 0.25 \end{pmatrix},
-\qquad
-\boldsymbol{\mathcal{Z}}^{\sharp} \boldsymbol{\zeta} = \tfrac{0.9}{\sqrt{2}} \begin{pmatrix} 1/\sqrt{2} \\ 1/\sqrt{2} \end{pmatrix} = \begin{pmatrix} 0.45 \\ 0.45 \end{pmatrix}.
-$$
+<details><summary>답</summary>
 
-더한다.
+**①** 낙하 이동이 $n - 1 = 3$ 개 성분이고, 펼친 배열이 $nL = 12$ 칸이다.
 
-$$
-\boldsymbol{\mathcal{T}}(\boldsymbol{\upsilon}, \boldsymbol{\zeta}) = \begin{pmatrix} -0.25 + 0.45 \\ 0.25 + 0.45 \end{pmatrix} = \begin{pmatrix} 0.2 \\ 0.7 \end{pmatrix} = \mathbf{B}^{\sharp}.
-$$
+</details>
 
-그림 1 이 문제 1.8 을 평면에 그린 것이다. 회색 정사각형은 적립 배열이 사는 $[0, 1]^{2 \times 1}$ 이고, 회색 점선은 $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ 이다. 파란 점선은 낙하 이동이 $0.5$ 인 배열 전부이고, 그 가운데 정사각형 안에 든 굵은 선분이 적립량으로 실제로 나올 수 있는 배열이다. 빨간 화살표가 $(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} \boldsymbol{\upsilon}$, 초록 화살표가 $\boldsymbol{\mathcal{Z}}^{\sharp} \boldsymbol{\zeta}$ 이고, 둘을 이으면 $\mathbf{B}^{\sharp}$ 에 닿는다.
+**카드 7 · 그림 고르기.** $n = 2$, $L = 1$ 이다. 정사각형 $[0, 1]^{2 \times 1}$ 위에 $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ 를 그린 것은?
 
-![그림 1. $n = 2$, $L = 1$. 정사각형 $[0,1]^{2\times 1}$, $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ (회색 점선), 낙하 이동이 $0.5$ 인 배열 (파란 선), $\mathbf{B}^{\sharp} = (0.2, 0.7)$ 의 분해 $(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger}\boldsymbol{\upsilon} + \boldsymbol{\mathcal{Z}}^{\sharp}\boldsymbol{\zeta}$ (빨강 + 초록).](attachments/261009_az_n2L1_square.png){width=60%}
+![](attachments/261009_az_card01_ker_line.png){width=100%}
 
-**짧은 문제 1.9.** 빨간 화살표의 끝 $(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} \boldsymbol{\upsilon} = \begin{pmatrix} -0.25 \\ 0.25 \end{pmatrix}$ 는 정사각형 $[0, 1]^{2 \times 1}$ 안에 있는가?
+<details><summary>답</summary>
 
-*풀이.* 없다. 첫 칸 $-0.25$ 가 $0$ 보다 작다. $(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} \boldsymbol{\upsilon}$ 은 낙하 이동을 $0.5$ 로 맞추면서 $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ 에 수직인 배열이다 ($\langle (\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} \boldsymbol{\upsilon}, \mathbf{1} \rangle = -0.25 + 0.25 = 0$). 칸이 전부 $[0, 1]$ 안이라는 보장은 그 정의에 없다. $\boldsymbol{\mathcal{Z}}^{\sharp} \boldsymbol{\zeta}$ 를 더해 굵은 선분 위로 옮겨야 적립 배열이 된다.
+**③** $b^{\sharp}_{2,1} - b^{\sharp}_{1,1} = 0$, 곧 두 칸이 같은 배열이라 대각선이다.
 
-## 2. 노드 셋, $n = 3$ 과 $L = 1$
+</details>
 
-배열은 세 칸짜리 열 하나이고 낙하 이동은 $\mathbb{R}^2$ 의 점이다.
+**카드 8 · 그림 고르기.** $n = 2$, $L = 1$ 이다. 낙하 이동이 $0.5$ 인 적립 배열 전부를 그린 것은?
 
-$$
-\boldsymbol{\mathcal{A}}^{\sharp}(\mathbf{B}^{\sharp}) = \bigl( b^{\sharp}_{2,1} - b^{\sharp}_{1,1},\ b^{\sharp}_{3,1} - b^{\sharp}_{1,1} \bigr).
-$$
+![](attachments/261009_az_card03_shift_segment.png){width=100%}
 
-**예시 2.1.** 행렬은 $2 \times 3$ 이다. 첫 행이 $b^{\sharp}_{2,1} - b^{\sharp}_{1,1}$ 을, 둘째 행이 $b^{\sharp}_{3,1} - b^{\sharp}_{1,1}$ 을 만든다.
+<details><summary>답</summary>
 
-$$
-\boldsymbol{\mathcal{A}}^{\sharp} = \begin{pmatrix} -1 & 1 & 0 \\ -1 & 0 & 1 \end{pmatrix}.
-$$
+**②** $b^{\sharp}_{2,1} = b^{\sharp}_{1,1} + 0.5$ 인 선분이다. ① 은 낙하 이동이 $-0.5$, ③ 은 $b^{\sharp}_{1,1} + b^{\sharp}_{2,1} = 0.5$, ④ 는 $b^{\sharp}_{2,1} = 0.5$ 다.
 
-**짧은 문제 2.2.** $\mathbf{B}^{\sharp} = \begin{pmatrix} 0.1 \\ 0.4 \\ 0.9 \end{pmatrix}$ 의 낙하 이동을 구하라.
+</details>
 
-*풀이.* $(0.4 - 0.1,\ 0.9 - 0.1) = (0.3,\ 0.8)$ 이다.
+**카드 9 · 그림 고르기.** $n = 2$, $L = 3$ 이다. $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ 에 드는 배열은?
 
-**짧은 문제 2.3.** $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ 를 구하라.
+![](attachments/261009_az_card06_kernel_array.png){width=80%}
 
-*풀이.* 두 성분이 모두 $0$ 이면 $b^{\sharp}_{2,1} = b^{\sharp}_{1,1}$ 이고 $b^{\sharp}_{3,1} = b^{\sharp}_{1,1}$ 이다. 세 칸이 같다. 그래서 $\ker \boldsymbol{\mathcal{A}}^{\sharp} = \operatorname{span}\{\mathbf{1}\}$ 이고 차원은 $1 = nL - (n-1) = 3 - 2$ 이다. 정육면체 $[0,1]^{3 \times 1}$ 에서는 $(0,0,0)$ 과 $(1,1,1)$ 을 잇는 대각선이다.
+<details><summary>답</summary>
 
-**문제 2.4.** $\boldsymbol{\mathcal{A}}^{\sharp}(\boldsymbol{\mathcal{A}}^{\sharp})^{\top}$ 를 구하라.
+**③** $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ 는 두 행의 합이 같은 배열이다. 행의 합이 ① $2, 1$ · ② $0, 1$ · ③ $2, 2$ · ④ $3, 2$ 다.
 
-*풀이.* 칸마다 $\boldsymbol{\mathcal{A}}^{\sharp}$ 의 두 행의 내적이다. 같은 행끼리는 $(-1)^2 + 1^2 = 2$, 다른 행끼리는 첫 칸만 겹쳐 $(-1)(-1) = 1$ 이다.
+</details>
 
-$$
-\boldsymbol{\mathcal{A}}^{\sharp}(\boldsymbol{\mathcal{A}}^{\sharp})^{\top} = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}.
-$$
+**카드 10.** $n = 2$, $L = 3$ 일 때 $\dim \ker \boldsymbol{\mathcal{A}}^{\sharp}$ 는?
 
-**문제 2.5.** $(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger}$ 를 구하라.
+① $1$ &emsp; ② $6$ &emsp; ③ $3$ &emsp; ④ $5$
 
-*풀이.* $2 \times 2$ 역행렬 공식에서 행렬식이 $2 \cdot 2 - 1 \cdot 1 = 3$ 이다.
+<details><summary>답</summary>
 
-$$
-\bigl( \boldsymbol{\mathcal{A}}^{\sharp}(\boldsymbol{\mathcal{A}}^{\sharp})^{\top} \bigr)^{-1} = \frac{1}{3} \begin{pmatrix} 2 & -1 \\ -1 & 2 \end{pmatrix}.
-$$
+**④** $nL - (n - 1) = 6 - 1 = 5$. 칸 여섯에서 「두 행의 합이 같다」 조건 하나가 빠진다.
 
-왼쪽에 $(\boldsymbol{\mathcal{A}}^{\sharp})^{\top}$ 를 곱한다. $(\boldsymbol{\mathcal{A}}^{\sharp})^{\top}$ 의 세 행 $(-1, -1)$, $(1, 0)$, $(0, 1)$ 이 차례로 $\tfrac{1}{3}(-2+1,\ 1-2)$, $\tfrac{1}{3}(2, -1)$, $\tfrac{1}{3}(-1, 2)$ 를 낸다.
+</details>
 
-$$
-(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger}
-= \begin{pmatrix} -1 & -1 \\ 1 & 0 \\ 0 & 1 \end{pmatrix} \cdot \frac{1}{3} \begin{pmatrix} 2 & -1 \\ -1 & 2 \end{pmatrix}
-= \frac{1}{3} \begin{pmatrix} -1 & -1 \\ 2 & -1 \\ -1 & 2 \end{pmatrix}.
-$$
+**카드 11 · 그림 고르기.** $n = 3$, $L = 1$ 의 $\operatorname{Im}^{\sharp}$ 는?
 
-**짧은 문제 2.6.** $(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger}$ 의 두 열은 각각 칸의 합이 얼마인가?
+![](attachments/261009_az_card05_reach_shape.png){width=100%}
 
-*풀이.* 첫 열은 $\tfrac{1}{3}(-1 + 2 - 1) = 0$, 둘째 열은 $\tfrac{1}{3}(-1 - 1 + 2) = 0$ 이다. 칸의 합은 $\mathbf{1}$ 과의 내적이므로, 두 열이 모두 $\ker \boldsymbol{\mathcal{A}}^{\sharp} = \operatorname{span}\{\mathbf{1}\}$ 에 수직이라는 뜻이다.
+<details><summary>답</summary>
 
-**문제 2.7.** $\boldsymbol{\upsilon} = (0.3,\ 0.8)$ 에서 $(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} \boldsymbol{\upsilon}$ 를 구하라.
+**④** 정육면체 $[0,1]^{3 \times 1}$ 의 꼭짓점 여덟을 낙하 이동으로 보내면 $(0, 0)$ 이 두 번, 나머지가 $(1,0)$, $(1,1)$, $(0,1)$, $(-1,0)$, $(-1,-1)$, $(0,-1)$ 이고, 이 여섯이 육각형의 꼭짓점이다.
 
-*풀이.* 문제 2.5 의 행렬을 곱한다.
+</details>
 
-$$
-(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} \boldsymbol{\upsilon}
-= \frac{1}{3} \begin{pmatrix} -0.3 - 0.8 \\ 0.6 - 0.8 \\ -0.3 + 1.6 \end{pmatrix}
-= \frac{1}{3} \begin{pmatrix} -1.1 \\ -0.2 \\ 1.3 \end{pmatrix}
-\approx \begin{pmatrix} -0.3667 \\ -0.0667 \\ 0.4333 \end{pmatrix}.
-$$
+**카드 12.** $n = 2$, $L = 1$ 이면 $(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} = \begin{pmatrix} -1/2 \\ 1/2 \end{pmatrix}$ 이다. $\boldsymbol{\upsilon} = 0.5$ 일 때 $(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} \boldsymbol{\upsilon}$ 는?
 
-이 값은 짧은 문제 2.2 의 $\mathbf{B}^{\sharp} = (0.1, 0.4, 0.9)$ 에서 세 칸의 평균 $1.4/3 \approx 0.4667$ 을 각 칸에서 뺀 것과 같다. $(0.1 - 0.4667,\ 0.4 - 0.4667,\ 0.9 - 0.4667) \approx (-0.3667,\ -0.0667,\ 0.4333)$ 이다. $L = 1$ 이면 언제나 그렇다. $(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} \boldsymbol{\mathcal{A}}^{\sharp}$ 는 $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ 에 수직인 공간 위로의 정사영이고 (의사역행렬의 표준 성질), $L = 1$ 에서 $\ker \boldsymbol{\mathcal{A}}^{\sharp} = \operatorname{span}\{\mathbf{1}\}$ 이므로 그 정사영은 칸의 평균을 빼는 일이다.
+① $\begin{pmatrix} 0.25 \\ 0.75 \end{pmatrix}$ &emsp; ② $\begin{pmatrix} 0 \\ 0.5 \end{pmatrix}$ &emsp; ③ $\begin{pmatrix} -0.25 \\ 0.25 \end{pmatrix}$ &emsp; ④ $\begin{pmatrix} 0.5 \\ 0 \end{pmatrix}$
 
-그림 2 는 정육면체 $[0,1]^{3 \times 1}$ 안에서 낙하 이동이 $(0.3, 0.8)$ 인 배열을 그린 것이다. 그런 배열은 세 칸이 $(b^{\sharp}_{1,1},\ b^{\sharp}_{1,1} + 0.3,\ b^{\sharp}_{1,1} + 0.8)$ 꼴이라 $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ (회색 점선) 와 나란한 직선 위에 있다. 빨간 점이 문제 2.7 의 $(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} \boldsymbol{\upsilon}$ 이고, 정육면체 밖에 있다.
+<details><summary>답</summary>
 
-![그림 2. $n = 3$, $L = 1$. 정육면체 $[0,1]^{3\times 1}$, $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ (회색 점선), 낙하 이동이 $(0.3, 0.8)$ 인 배열의 직선 (파랑, 정육면체 안은 굵게), $\mathbf{B}^{\sharp} = (0.1, 0.4, 0.9)$ 와 $(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger}\boldsymbol{\upsilon}$ (빨강).](attachments/261009_az_n3L1_cube.png){width=60%}
+**③** $0.5 \cdot (-\tfrac12, \tfrac12)$. 첫 칸이 음수라 적립 배열은 아니다. $(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} \boldsymbol{\upsilon}$ 는 낙하 이동만 맞춘 배열이다.
 
-**짧은 문제 2.8.** 그림 2 의 굵은 선분의 두 끝점을 구하라.
+</details>
 
-*풀이.* 세 칸 $(b^{\sharp}_{1,1},\ b^{\sharp}_{1,1} + 0.3,\ b^{\sharp}_{1,1} + 0.8)$ 이 전부 $[0, 1]$ 안이려면 $b^{\sharp}_{1,1} \geq 0$ 이고 $b^{\sharp}_{1,1} + 0.8 \leq 1$ 이어야 한다. 곧 $b^{\sharp}_{1,1} \in [0, 0.2]$ 이다. 두 끝점은 $b^{\sharp}_{1,1} = 0$ 에서 $(0,\ 0.3,\ 0.8)$, $b^{\sharp}_{1,1} = 0.2$ 에서 $(0.2,\ 0.5,\ 1.0)$ 이다.
+## $\boldsymbol{\mathcal{Z}}^{\sharp}$
 
-**짧은 문제 2.9.** 정육면체 $[0,1]^{3 \times 1}$ 의 꼭짓점 여덟 개의 낙하 이동을 구하라.
+**카드 13 · 짝짓기.** $(n, L)$ 과 $\boldsymbol{\mathcal{Z}}^{\sharp}$ 행렬의 크기를 짝지어라.
 
-*풀이.* 꼭짓점 $(b^{\sharp}_{1,1}, b^{\sharp}_{2,1}, b^{\sharp}_{3,1})$ 마다 $(b^{\sharp}_{2,1} - b^{\sharp}_{1,1},\ b^{\sharp}_{3,1} - b^{\sharp}_{1,1})$ 을 계산한다.
+(가) $(2, 1)$ &emsp; (나) $(3, 1)$ &emsp; (다) $(2, 2)$ &emsp; (라) $(3, 2)$
 
-| 꼭짓점 | 낙하 이동 |
-|---|---|
-| $(0,0,0)$ | $(0,0)$ |
-| $(1,0,0)$ | $(-1,-1)$ |
-| $(0,1,0)$ | $(1,0)$ |
-| $(1,1,0)$ | $(0,-1)$ |
-| $(0,0,1)$ | $(0,1)$ |
-| $(1,0,1)$ | $(-1,0)$ |
-| $(0,1,1)$ | $(1,1)$ |
-| $(1,1,1)$ | $(0,0)$ |
+① $4 \times 3$ &emsp; ② $6 \times 4$ &emsp; ③ $2 \times 1$ &emsp; ④ $3 \times 1$
 
-**예시 2.10.** $\operatorname{Im}^{\sharp}$ 는 육각형이다. 선형사상은 볼록 다면체를 그 꼭짓점들의 상의 볼록 껍질로 보낸다. 짧은 문제 2.9 의 여덟 상 가운데 $(0, 0)$ 은 $(0,0,0)$ 과 $(1,1,1)$ 두 꼭짓점에서 나오고 볼록 껍질의 안쪽에 있다. 나머지 여섯 $(1, 0)$, $(1, 1)$, $(0, 1)$, $(-1, 0)$, $(-1, -1)$, $(0, -1)$ 이 육각형의 꼭짓점이다 (그림 3). 짧은 문제 2.2 의 낙하 이동 $(0.3, 0.8)$ (빨간 별) 도 이 육각형 안에 있다.
+<details><summary>답</summary>
 
-![그림 3. $n = 3$, $L = 1$ 의 reach $\operatorname{Im}^{\sharp}$ (파란 육각형). 점마다 그 점으로 가는 정육면체 꼭짓점을 적었다. 점선 정사각형은 $[-\tfrac12, \tfrac12]^2$.](attachments/261009_az_n3L1_reach_hexagon.png){width=60%}
+**(가) ③ · (나) ④ · (다) ① · (라) ②** 행 수는 펼친 배열의 칸 수 $nL$, 열 수는 $\dim \ker \boldsymbol{\mathcal{A}}^{\sharp} = nL - (n - 1)$ 이다.
 
-**짧은 문제 2.11.** 정사각형 $[-\tfrac12, \tfrac12]^2$ 가 $\operatorname{Im}^{\sharp}$ 안에 드는지 보여라.
+</details>
 
-*풀이.* 원고의 구성을 그대로 쓴다. $\mathbf{c} = (c_1, c_2) \in [-\tfrac12, \tfrac12]^2$ 마다 $b^{\sharp}_{1,1} := \tfrac12$, $b^{\sharp}_{2,1} := c_1 + \tfrac12$, $b^{\sharp}_{3,1} := c_2 + \tfrac12$ 로 둔다. 세 칸이 모두 $[0, 1]$ 안이고 낙하 이동은 $(c_1 + \tfrac12 - \tfrac12,\ c_2 + \tfrac12 - \tfrac12) = \mathbf{c}$ 다. 그래서 $\mathbf{c} \in \operatorname{Im}^{\sharp}$ 이다.
+**카드 14.** $n = 2$, $L = 1$ 일 때 $\boldsymbol{\mathcal{Z}}^{\sharp}$ 가 될 수 있는 것은?
 
-## 3. $n=2$, $L=2$ 에서 $\boldsymbol{\mathcal{Z}}^{\sharp}$ 를 직접 고르기
+① $\begin{pmatrix} 1 \\ 1 \end{pmatrix}$ &emsp; ② $\begin{pmatrix} 1/\sqrt{2} \\ -1/\sqrt{2} \end{pmatrix}$ &emsp; ③ $\begin{pmatrix} 1 \\ 0 \end{pmatrix}$ &emsp; ④ $\begin{pmatrix} 1/\sqrt{2} \\ 1/\sqrt{2} \end{pmatrix}$
 
-노드가 둘, 사이클이 둘이면 낙하 배열은 $2\times 2$ 배열이다.
+<details><summary>답</summary>
 
-$$
-\mathbf{B}^{\sharp}=\begin{pmatrix} b^{\sharp}_{1,1} & b^{\sharp}_{1,2} \\ b^{\sharp}_{2,1} & b^{\sharp}_{2,2} \end{pmatrix}
-$$
+**④** 두 칸이 같아 $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ 안에 있고 길이가 $1$ 이다. ① 은 길이가 $\sqrt{2}$, ② 와 ③ 은 두 칸이 달라 $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ 밖이다.
 
-행 $i$ 가 노드 $v_i$ 이고 열 $l$ 이 사이클 $l$ 이다. 행렬로 쓸 때는 이 배열을 $(b^{\sharp}_{1,1}, b^{\sharp}_{1,2}, b^{\sharp}_{2,1}, b^{\sharp}_{2,2})$ 순서로 펴서 $\mathbb{R}^4$ 의 벡터로 다룬다. 낙하 사상은 값이 하나인 사상
+</details>
 
-$$
-\boldsymbol{\mathcal{A}}^{\sharp}(\mathbf{B}^{\sharp}) = \bigl(b^{\sharp}_{2,1}+b^{\sharp}_{2,2}\bigr)-\bigl(b^{\sharp}_{1,1}+b^{\sharp}_{1,2}\bigr)
-$$
+**카드 15.** $n = 2$, $L = 1$ 일 때 $\boldsymbol{\mathcal{Z}}^{\sharp}$ 는 몇 개인가?
 
-이고, 편 꼴로는 $1\times 4$ 행렬 $(-1,\ -1,\ 1,\ 1)$ 이다. 그래서 $\ker(\boldsymbol{\mathcal{A}}^{\sharp})$ 는 두 행의 합이 같은 배열 전체이고 차원은 $nL-(n-1)=3$ 이다.
+① 하나 &emsp; ② 둘 &emsp; ③ 넷 &emsp; ④ 무수히 많다
 
-$\boldsymbol{\mathcal{Z}}^{\sharp}$ 는 $\mathbb{R}^{nL-(n-1)}$ 에서 $\mathbb{R}^{n\times L}$ 로 가는 선형 등거리사상 가운데 상이 정확히 $\ker(\boldsymbol{\mathcal{A}}^{\sharp})$ 인 것이다. 식으로는 다음 둘이다.
+<details><summary>답</summary>
 
-$$
-\operatorname{ran}(\boldsymbol{\mathcal{Z}}^{\sharp})=\ker(\boldsymbol{\mathcal{A}}^{\sharp}), \qquad (\boldsymbol{\mathcal{Z}}^{\sharp})^{\top}\boldsymbol{\mathcal{Z}}^{\sharp}=\mathbf{I}_{nL-(n-1)}
-$$
+**②** $\mathbf{1}/\sqrt{2}$ 와 $-\mathbf{1}/\sqrt{2}$. $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ 가 직선이라 길이 $1$ 인 것이 양쪽 끝 둘뿐이다.
 
-편 꼴로 보면 $\boldsymbol{\mathcal{Z}}^{\sharp}$ 는 $nL\times(nL-(n-1))$ 행렬이고 그 열들이 $\ker(\boldsymbol{\mathcal{A}}^{\sharp})$ 의 정규직교 기저다. 원고는 그런 사상을 하나 고정한다고만 하고 특정한 것을 고르지 않는다. 이 절은 $n=2$, $L=2$ 에서 기저를 실제로 둘 골라 보고, 고른 것에 따라 무엇이 달라지고 무엇이 안 달라지는지를 본다.
+</details>
 
-**예시 3.1.** 첫 열을 모든 칸이 같은 배열로, 나머지 두 열을 한 행 안에서 두 칸의 차이로 잡는다.
+**카드 16 · 그림 고르기.** $n = 2$, $L = 2$ 이다. $\boldsymbol{\mathcal{Z}}^{\sharp}$ 의 열이 될 수 있는 배열은?
 
-$$
-\boldsymbol{\mathcal{Z}}^{\sharp}=\begin{pmatrix} \tfrac{1}{2} & \tfrac{1}{\sqrt{2}} & 0 \\ \tfrac{1}{2} & -\tfrac{1}{\sqrt{2}} & 0 \\ \tfrac{1}{2} & 0 & \tfrac{1}{\sqrt{2}} \\ \tfrac{1}{2} & 0 & -\tfrac{1}{\sqrt{2}} \end{pmatrix}
-$$
+![](attachments/261009_az_card09_z_column.png){width=100%}
 
-열 하나하나를 $2\times 2$ 배열로 되돌리면 다음 셋이고, 두 행의 합은 차례로 $(1,\,1)$, $(0,\,0)$, $(0,\,0)$ 이다.
+<details><summary>답</summary>
 
-$$
-\begin{pmatrix} \tfrac{1}{2} & \tfrac{1}{2} \\ \tfrac{1}{2} & \tfrac{1}{2} \end{pmatrix}, \qquad \begin{pmatrix} \tfrac{1}{\sqrt{2}} & -\tfrac{1}{\sqrt{2}} \\ 0 & 0 \end{pmatrix}, \qquad \begin{pmatrix} 0 & 0 \\ \tfrac{1}{\sqrt{2}} & -\tfrac{1}{\sqrt{2}} \end{pmatrix}
-$$
+**②** 두 행의 합이 $1, 1$ 로 같아 $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ 안이고, 길이가 $\sqrt{4 \cdot \tfrac14} = 1$ 이다. ① 은 길이 $2$, ③ 은 행의 합이 $\sqrt{2}, 0$ 이라 $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ 밖, ④ 는 길이 $\sqrt{2}$ 다.
 
-**짧은 문제 3.2.** 예시 3.1 의 행렬에서 $\boldsymbol{\mathcal{A}}^{\sharp}\boldsymbol{\mathcal{Z}}^{\sharp}=\mathbf{0}$ 인가.
+</details>
 
-*풀이.* 그렇다. 열마다 두 행의 합이 같다. 첫 열은 행합이 $1, 1$ 이고 둘째 열과 셋째 열은 $0, 0$ 이다. 그래서 세 열이 모두 $\ker(\boldsymbol{\mathcal{A}}^{\sharp})$ 에 있다.
+**카드 17.** $n = 2$, $L = 2$ 일 때 $\boldsymbol{\mathcal{Z}}^{\sharp}$ 가 될 수 있는 행렬은? 행은 펼친 순서 $(b^{\sharp}_{1,1}, b^{\sharp}_{1,2}, b^{\sharp}_{2,1}, b^{\sharp}_{2,2})$ 다.
 
-**짧은 문제 3.3.** 예시 3.1 의 행렬에서 $(\boldsymbol{\mathcal{Z}}^{\sharp})^{\top}\boldsymbol{\mathcal{Z}}^{\sharp}=\mathbf{I}_3$ 인가.
+- ① $\begin{pmatrix} 1 & 1 & 0 \\ 1 & -1 & 0 \\ 1 & 0 & 1 \\ 1 & 0 & -1 \end{pmatrix}$
+- ② $\begin{pmatrix} \tfrac12 & \tfrac{1}{\sqrt2} & \tfrac{1}{\sqrt2} \\ \tfrac12 & -\tfrac{1}{\sqrt2} & -\tfrac{1}{\sqrt2} \\ \tfrac12 & 0 & 0 \\ \tfrac12 & 0 & 0 \end{pmatrix}$
+- ③ $\begin{pmatrix} \tfrac12 & \tfrac{1}{\sqrt2} & 0 \\ \tfrac12 & -\tfrac{1}{\sqrt2} & 0 \\ \tfrac12 & 0 & \tfrac{1}{\sqrt2} \\ \tfrac12 & 0 & -\tfrac{1}{\sqrt2} \end{pmatrix}$
+- ④ $\begin{pmatrix} \tfrac12 & \tfrac{1}{\sqrt2} & 0 \\ \tfrac12 & \tfrac{1}{\sqrt2} & 0 \\ \tfrac12 & 0 & \tfrac{1}{\sqrt2} \\ \tfrac12 & 0 & -\tfrac{1}{\sqrt2} \end{pmatrix}$
 
-*풀이.* 그렇다. 열마다 제곱합이 $4\cdot\tfrac{1}{4}=1$, $2\cdot\tfrac{1}{2}=1$, $2\cdot\tfrac{1}{2}=1$ 이다. 첫 열과 둘째 열의 내적은 $\tfrac{1}{2}\cdot\tfrac{1}{\sqrt{2}}-\tfrac{1}{2}\cdot\tfrac{1}{\sqrt{2}}=0$ 이고, 첫 열과 셋째 열도 같은 계산으로 $0$ 이다. 둘째 열과 셋째 열은 $0$ 이 아닌 칸이 겹치지 않아 내적이 $0$ 이다.
+<details><summary>답</summary>
 
-정규직교인 세 벡터는 일차독립이고 $\ker(\boldsymbol{\mathcal{A}}^{\sharp})$ 의 차원이 $3$ 이므로, 3.2 와 3.3 을 합치면 세 열이 $\ker(\boldsymbol{\mathcal{A}}^{\sharp})$ 전체를 펼친다. 그래서 $\operatorname{ran}(\boldsymbol{\mathcal{Z}}^{\sharp})=\ker(\boldsymbol{\mathcal{A}}^{\sharp})$ 이고 예시 3.1 의 행렬은 $\boldsymbol{\mathcal{Z}}^{\sharp}$ 의 두 조건을 다 갖춘다.
+**③** 세 열이 모두 $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ 안이고, 길이가 $1$ 이고, 서로 수직이다. ① 은 열의 길이가 $2, \sqrt{2}, \sqrt{2}$ 다. ② 는 둘째 열과 셋째 열이 같아 수직이 아니다. ④ 는 둘째 열의 두 행 합이 $\sqrt{2}, 0$ 이라 $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ 밖이다.
 
-**예시 3.4.** $\ker(\boldsymbol{\mathcal{A}}^{\sharp})$ 의 정규직교 기저는 다르게도 고를 수 있다. 다음 행렬을 $\boldsymbol{\mathcal{Z}}^{\sharp\prime}$ 라 쓴다.
+</details>
 
-$$
-\boldsymbol{\mathcal{Z}}^{\sharp\prime}=\frac{1}{6}\begin{pmatrix} -3 & 3 & 3 \\ 5 & 1 & 1 \\ 1 & 5 & -1 \\ 1 & -1 & 5 \end{pmatrix}
-$$
+**카드 18.** $n = 2$, $L = 2$ 이다. $\boldsymbol{\mathcal{Z}}^{\sharp} \boldsymbol{\zeta}_{\mathbf{1}}$ 는 모든 칸이 같은 배열이다. 그 값은?
 
-열 하나하나를 $2\times 2$ 배열로 되돌리면 두 행의 합이 차례로 $(\tfrac{1}{3},\,\tfrac{1}{3})$, $(\tfrac{2}{3},\,\tfrac{2}{3})$, $(\tfrac{2}{3},\,\tfrac{2}{3})$ 이라 세 열이 모두 $\ker(\boldsymbol{\mathcal{A}}^{\sharp})$ 에 있다. 열마다 제곱합이 $\tfrac{9+25+1+1}{36}=1$ 이고 서로 다른 두 열의 내적은 $0$ 이다. 3.2 와 3.3 의 두 조건을 똑같이 만족하지만 행렬은 예시 3.1 과 전혀 다르다.
+① $\tfrac12$ &emsp; ② $1$ &emsp; ③ $\tfrac14$ &emsp; ④ $2$
 
-**문제 3.5.** $\boldsymbol{\mathcal{Z}}^{\sharp}(\boldsymbol{\mathcal{Z}}^{\sharp})^{\top}$ 와 $\boldsymbol{\mathcal{Z}}^{\sharp\prime}(\boldsymbol{\mathcal{Z}}^{\sharp\prime})^{\top}$ 는 같은가.
+<details><summary>답</summary>
 
-*풀이.* 같다. 둘 다 $\ker(\boldsymbol{\mathcal{A}}^{\sharp})$ 위로의 직교사영이고, 직교사영은 부분공간 하나로 정해진다. $\boldsymbol{\mathcal{Z}}^{\sharp}(\boldsymbol{\mathcal{Z}}^{\sharp})^{\top}$ 가 하는 일은 두 가지다.
+**①** $\boldsymbol{\mathcal{Z}}^{\sharp} \boldsymbol{\zeta}_{\mathbf{1}} = \mathbf{1}/\sqrt{nL}$ 이고 $\sqrt{nL} = 2$ 다. 어느 $\boldsymbol{\mathcal{Z}}^{\sharp}$ 를 골라도 같다.
 
-- $\ker(\boldsymbol{\mathcal{A}}^{\sharp})$ 의 배열은 $\boldsymbol{\mathcal{Z}}^{\sharp}\boldsymbol{\zeta}$ 꼴이고, $\boldsymbol{\mathcal{Z}}^{\sharp}(\boldsymbol{\mathcal{Z}}^{\sharp})^{\top}\boldsymbol{\mathcal{Z}}^{\sharp}\boldsymbol{\zeta}=\boldsymbol{\mathcal{Z}}^{\sharp}\mathbf{I}_3\boldsymbol{\zeta}=\boldsymbol{\mathcal{Z}}^{\sharp}\boldsymbol{\zeta}$ 라 그대로 나온다.
-- $\ker(\boldsymbol{\mathcal{A}}^{\sharp})$ 의 모든 배열과 직교하는 배열은 $\boldsymbol{\mathcal{Z}}^{\sharp}$ 의 열과도 다 직교하므로 $(\boldsymbol{\mathcal{Z}}^{\sharp})^{\top}$ 가 $\mathbf{0}$ 으로 보낸다. $(\boldsymbol{\mathcal{Z}}^{\sharp})^{\top}$ 를 곱한 결과의 성분 하나하나가 $\boldsymbol{\mathcal{Z}}^{\sharp}$ 의 열 하나와의 내적이기 때문이다.
+</details>
 
-두 가지 모두 $\ker(\boldsymbol{\mathcal{A}}^{\sharp})$ 만 쓰고 고른 기저는 안 쓴다. $\boldsymbol{\mathcal{Z}}^{\sharp\prime}(\boldsymbol{\mathcal{Z}}^{\sharp\prime})^{\top}$ 도 같은 두 가지를 하므로 둘은 같은 사상이다. 직접 곱해 보면 두 기저 모두
+**카드 19 · 그림 고르기.** $n = 2$, $L = 2$ 이다. $\boldsymbol{\zeta}_{\perp}$ 를 고정하고 $\zeta_{\parallel}$ 를 늘릴 때 $\boldsymbol{\mathcal{T}}(\boldsymbol{\upsilon}, \boldsymbol{\zeta}_{\perp} + \zeta_{\parallel} \boldsymbol{\zeta}_{\mathbf{1}})$ 의 네 칸을 그린 것은?
 
-$$
-\boldsymbol{\mathcal{Z}}^{\sharp}(\boldsymbol{\mathcal{Z}}^{\sharp})^{\top}=\boldsymbol{\mathcal{Z}}^{\sharp\prime}(\boldsymbol{\mathcal{Z}}^{\sharp\prime})^{\top}=\frac{1}{4}\begin{pmatrix} 3 & -1 & 1 & 1 \\ -1 & 3 & 1 & 1 \\ 1 & 1 & 3 & -1 \\ 1 & 1 & -1 & 3 \end{pmatrix}
-$$
+![](attachments/261009_az_card12_slope.png){width=100%}
 
-이고, 이것은 $\mathbf{I}-(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger}\boldsymbol{\mathcal{A}}^{\sharp}$ 와도 같다.
+<details><summary>답</summary>
 
-**짧은 문제 3.6.** 예시 3.1 의 $\boldsymbol{\mathcal{Z}}^{\sharp}$ 로 $\boldsymbol{\zeta}_{\mathbf{1}} := (\boldsymbol{\mathcal{Z}}^{\sharp})^{\top}\mathbf{1}/\sqrt{nL}$ 을 구하라. 첨자 $\mathbf{1}$ 은 모든 칸이 $1$ 인 배열 $\mathbf{1}$ 에서 왔다는 표시다.
+**④** 네 칸이 모두 같은 기울기 $1/\sqrt{nL} = \tfrac12$ 로 오른다. $\zeta_{\parallel}$ 를 늘리면 $\boldsymbol{\mathcal{Z}}^{\sharp} \boldsymbol{\zeta}_{\mathbf{1}} = \mathbf{1}/\sqrt{nL}$ 만큼씩 더해지기 때문이다.
 
-*풀이.* $\boldsymbol{\zeta}_{\mathbf{1}}=(1,0,0)$ 이다. $(\boldsymbol{\mathcal{Z}}^{\sharp})^{\top}\mathbf{1}$ 의 성분은 열마다 칸을 모두 더한 값이다. 첫 열은 $4\cdot\tfrac{1}{2}=2$, 둘째 열과 셋째 열은 $0$ 이다. $(2,0,0)$ 을 $\sqrt{nL}=2$ 로 나누면 $(1,0,0)$ 이다.
+</details>
 
-**짧은 문제 3.7.** 같은 것을 예시 3.4 의 $\boldsymbol{\mathcal{Z}}^{\sharp\prime}$ 로 구하라. 이것을 $\boldsymbol{\zeta}_{\mathbf{1}}' := (\boldsymbol{\mathcal{Z}}^{\sharp\prime})^{\top}\mathbf{1}/\sqrt{nL}$ 이라 쓴다.
+**카드 20.** $\boldsymbol{\upsilon} = \boldsymbol{\mathcal{A}}^{\sharp}(\mathbf{B}^{\sharp})$, $\boldsymbol{\zeta} = (\boldsymbol{\mathcal{Z}}^{\sharp})^{\top} \mathbf{B}^{\sharp}$ 이면 $\boldsymbol{\mathcal{T}}(\boldsymbol{\upsilon}, \boldsymbol{\zeta})$ 는?
 
-*풀이.* 열마다 칸의 합이 $\tfrac{2}{3}$, $\tfrac{4}{3}$, $\tfrac{4}{3}$ 이고, $2$ 로 나누면 $\boldsymbol{\zeta}_{\mathbf{1}}'=(\tfrac{1}{3},\ \tfrac{2}{3},\ \tfrac{2}{3})$ 이다. 좌표가 $\boldsymbol{\zeta}_{\mathbf{1}}=(1,0,0)$ 과 다르다.
+① $\mathbf{B}^{\sharp}$ &emsp; ② $\mathbf{0}$ &emsp; ③ $\mathbf{1}$ &emsp; ④ $(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} \boldsymbol{\upsilon}$
 
-**문제 3.8.** $\boldsymbol{\mathcal{Z}}^{\sharp}\boldsymbol{\zeta}_{\mathbf{1}}$ 은 고른 기저에 따라 달라지는가.
+<details><summary>답</summary>
 
-*풀이.* 안 달라진다. 어느 기저로 구해도 모든 칸이 $1/\sqrt{nL}$ 인 배열, 여기서는 모든 칸이 $\tfrac{1}{2}$ 인 배열이다. 배열 $\mathbf{1}$ 은 두 행의 합이 둘 다 $2$ 라 $\ker(\boldsymbol{\mathcal{A}}^{\sharp})$ 에 있다. 그래서
+**①** 배열을 낙하 이동과 커널 좌표로 나눴다가 $\boldsymbol{\mathcal{T}}$ 로 다시 붙이면 원래 배열이 나온다.
 
-$$
-\begin{aligned}
-\boldsymbol{\mathcal{Z}}^{\sharp}\boldsymbol{\zeta}_{\mathbf{1}}
-&= \boldsymbol{\mathcal{Z}}^{\sharp}(\boldsymbol{\mathcal{Z}}^{\sharp})^{\top}\mathbf{1}/\sqrt{nL} \quad (\because \boldsymbol{\zeta}_{\mathbf{1}}\text{ 의 정의}) \\
-&= \mathbf{1}/\sqrt{nL} \quad (\because \mathbf{1}\in\ker(\boldsymbol{\mathcal{A}}^{\sharp})\text{ 이고 문제 3.5 의 첫째 항목})
-\end{aligned}
-$$
-
-이다. 두 번째 줄에 고른 기저가 남지 않는다.
-
-그림 4 는 두 선택의 열을 $2\times 2$ 배열로 나란히 놓은 것이다. 윗줄은 예시 3.1 의 세 열과 문제 3.8 의 배열이고, 아랫줄은 예시 3.4 의 세 열과 같은 배열이다. 왼쪽 세 칸은 두 줄이 전혀 다르지만 맨 오른쪽 칸은 두 줄이 같다.
-
-![그림 4. 두 기저의 열을 배열로 되돌린 것. 윗줄 $\boldsymbol{\mathcal{Z}}^{\sharp}$(예시 3.1), 아랫줄 $\boldsymbol{\mathcal{Z}}^{\sharp\prime}$(예시 3.4), 맨 오른쪽 $\boldsymbol{\mathcal{Z}}^{\sharp}\boldsymbol{\zeta}_{\mathbf{1}}$ 와 $\boldsymbol{\mathcal{Z}}^{\sharp\prime}\boldsymbol{\zeta}_{\mathbf{1}}'$. 칸 아래 숫자는 두 행의 합. 여덟 배열 모두 두 행의 합이 같고, 맨 오른쪽 둘은 기저와 상관없이 같다.](attachments/261009_az_z_columns.png)
-
-**짧은 문제 3.9.** $\lVert\boldsymbol{\zeta}_{\mathbf{1}}\rVert$ 를 구하라.
-
-*풀이.* $1$ 이다.
-
-$$
-\begin{aligned}
-\lVert\boldsymbol{\zeta}_{\mathbf{1}}\rVert
-&= \lVert\boldsymbol{\mathcal{Z}}^{\sharp}\boldsymbol{\zeta}_{\mathbf{1}}\rVert \quad (\because \boldsymbol{\mathcal{Z}}^{\sharp}\text{ 는 등거리사상}) \\
-&= \lVert\mathbf{1}\rVert/\sqrt{nL} \quad (\because \text{문제 3.8}) \\
-&= 1 \quad (\because \lVert\mathbf{1}\rVert=\sqrt{nL})
-\end{aligned}
-$$
-
-이 계산도 고른 기저를 쓰지 않는다. 그래서 $\boldsymbol{\zeta}_{\mathbf{1}}'$ 의 길이도 $1$ 이다.
-
-$\boldsymbol{\zeta}_{\mathbf{1}}$ 이 단위벡터이므로 커널 좌표 $\boldsymbol{\zeta}\in\mathbb{R}^{nL-(n-1)}$ 를 $\boldsymbol{\zeta}_{\mathbf{1}}$ 방향과 그에 수직인 쪽으로 가를 수 있다. 평행 좌표 $\zeta_{\parallel}$ 와 수직 성분 $\boldsymbol{\zeta}_{\perp}$ 를
-
-$$
-\zeta_{\parallel}:=\langle\boldsymbol{\zeta},\boldsymbol{\zeta}_{\mathbf{1}}\rangle, \qquad \boldsymbol{\zeta}_{\perp}:=\boldsymbol{\zeta}-\zeta_{\parallel}\boldsymbol{\zeta}_{\mathbf{1}}
-$$
-
-로 둔다. 그러면 $\boldsymbol{\zeta}=\boldsymbol{\zeta}_{\perp}+\zeta_{\parallel}\boldsymbol{\zeta}_{\mathbf{1}}$ 이고 $\langle\boldsymbol{\zeta}_{\perp},\boldsymbol{\zeta}_{\mathbf{1}}\rangle=\zeta_{\parallel}-\zeta_{\parallel}\lVert\boldsymbol{\zeta}_{\mathbf{1}}\rVert^2=0$ 이다. 수직 성분이 사는 초평면을
-
-$$
-\mathsf{Perp}(\boldsymbol{\zeta}_{\mathbf{1}}):=\{\boldsymbol{\zeta}_{\perp}\in\mathbb{R}^{nL-(n-1)} : \langle\boldsymbol{\zeta}_{\perp},\boldsymbol{\zeta}_{\mathbf{1}}\rangle=0\}
-$$
-
-이라 쓴다. 차원은 $nL-n$, 여기서는 $2$ 다.
-
-**문제 3.10.** 배열 $\mathbf{B}^{\sharp}$ 의 커널 좌표 $\boldsymbol{\zeta}:=(\boldsymbol{\mathcal{Z}}^{\sharp})^{\top}\mathbf{B}^{\sharp}$ 에서 평행 좌표 $\zeta_{\parallel}$ 는 고른 기저에 따라 달라지는가.
-
-*풀이.* 안 달라진다. 늘 $\mathbf{B}^{\sharp}$ 의 칸을 모두 더해 $\sqrt{nL}$ 로 나눈 값이다.
-
-$$
-\begin{aligned}
-\zeta_{\parallel}
-&= \bigl\langle(\boldsymbol{\mathcal{Z}}^{\sharp})^{\top}\mathbf{B}^{\sharp},\ (\boldsymbol{\mathcal{Z}}^{\sharp})^{\top}\mathbf{1}\bigr\rangle/\sqrt{nL} \quad (\because \boldsymbol{\zeta},\ \boldsymbol{\zeta}_{\mathbf{1}}\text{ 의 정의}) \\
-&= \bigl\langle\mathbf{B}^{\sharp},\ \boldsymbol{\mathcal{Z}}^{\sharp}(\boldsymbol{\mathcal{Z}}^{\sharp})^{\top}\mathbf{1}\bigr\rangle/\sqrt{nL} \quad (\because \text{전치를 내적의 건너편으로 옮긴다}) \\
-&= \langle\mathbf{B}^{\sharp},\ \mathbf{1}\rangle/\sqrt{nL} \quad (\because \mathbf{1}\in\ker(\boldsymbol{\mathcal{A}}^{\sharp})\text{ 이고 문제 3.5 의 첫째 항목}) \\
-&= \textstyle\sum_{i,l}b^{\sharp}_{i,l}/\sqrt{nL}
-\end{aligned}
-$$
-
-예를 들어 $\mathbf{B}^{\sharp}=\begin{pmatrix} 0.0734 & 0.3492 \\ 0.6988 & 0.6283 \end{pmatrix}$ 이면 $\boldsymbol{\zeta}\approx(0.8748,\ -0.1951,\ 0.0499)$ 이고 $\boldsymbol{\zeta}'=(\boldsymbol{\mathcal{Z}}^{\sharp\prime})^{\top}\mathbf{B}^{\sharp}\approx(0.4755,\ 0.5725,\ 0.5020)$ 이다. 좌표 셋이 다 다르지만 평행 좌표는 둘 다 $0.8748$ 이고, 칸의 합을 $\sqrt{nL}=2$ 로 나눈 값과 같다.
-
-**문제 3.11.** $\boldsymbol{\mathcal{Z}}^{\sharp}$ 는 초평면 $\mathsf{Perp}(\boldsymbol{\zeta}_{\mathbf{1}})$ 을 어떤 배열들로 보내는가.
-
-*풀이.* 행마다 합이 $0$ 인 배열들로 보낸다. $\boldsymbol{\zeta}_{\perp}\in\mathsf{Perp}(\boldsymbol{\zeta}_{\mathbf{1}})$ 이면 $\boldsymbol{\mathcal{Z}}^{\sharp}\boldsymbol{\zeta}_{\perp}$ 는 $\ker(\boldsymbol{\mathcal{A}}^{\sharp})$ 에 있어 두 행의 합이 같고, 칸 전체의 합은
-
-$$
-\begin{aligned}
-\langle\boldsymbol{\mathcal{Z}}^{\sharp}\boldsymbol{\zeta}_{\perp},\ \mathbf{1}\rangle
-&= \langle\boldsymbol{\zeta}_{\perp},\ (\boldsymbol{\mathcal{Z}}^{\sharp})^{\top}\mathbf{1}\rangle \quad (\because \text{전치를 내적의 건너편으로 옮긴다}) \\
-&= \sqrt{nL}\,\langle\boldsymbol{\zeta}_{\perp},\ \boldsymbol{\zeta}_{\mathbf{1}}\rangle \quad (\because \boldsymbol{\zeta}_{\mathbf{1}}\text{ 의 정의}) \\
-&= 0 \quad (\because \boldsymbol{\zeta}_{\perp}\in\mathsf{Perp}(\boldsymbol{\zeta}_{\mathbf{1}}))
-\end{aligned}
-$$
-
-이다. 같은 두 행합을 더해 $0$ 이면 두 행합이 다 $0$ 이다. 거꾸로 행마다 합이 $0$ 인 배열은 모두 이렇게 나온다. 그런 배열의 공간도 행마다 자유로운 칸이 하나라 $2$ 차원이고, $\boldsymbol{\mathcal{Z}}^{\sharp}$ 는 단사라서 $2$ 차원 $\mathsf{Perp}(\boldsymbol{\zeta}_{\mathbf{1}})$ 의 상도 $2$ 차원이기 때문이다. 예시 3.1 의 $\boldsymbol{\mathcal{Z}}^{\sharp}$ 에서는 $\boldsymbol{\zeta}_{\mathbf{1}}=(1,0,0)$ 이라 $\mathsf{Perp}(\boldsymbol{\zeta}_{\mathbf{1}})$ 이 첫 좌표가 $0$ 인 점 $(0,\,[\boldsymbol{\zeta}]_2,\,[\boldsymbol{\zeta}]_3)$ 들이다. 여기서 $[\boldsymbol{\zeta}]_k$ 는 $\boldsymbol{\zeta}$ 의 $k$ 번째 좌표다. $\boldsymbol{\mathcal{Z}}^{\sharp}$ 가 이 점들을 보내는 곳은 둘째 열과 셋째 열이 펼치는 배열들이고, 그림 4 윗줄에서 두 열의 행합이 $0, 0$ 이었다. 예를 들어 $\boldsymbol{\zeta}_{\perp}=(0,\,-0.2,\,0.1)$ 이면 $\boldsymbol{\mathcal{Z}}^{\sharp}\boldsymbol{\zeta}_{\perp}\approx\begin{pmatrix} -0.1414 & 0.1414 \\ 0.0707 & -0.0707 \end{pmatrix}$ 이고 두 행의 합이 다 $0$ 이다.
-
-## 4. 일반 $(n, L)$
-
-**짧은 문제 4.1.** 낙하 이동의 $k$ 번째 성분 ($1 \leq k \leq n-1$) 을 행의 합으로 써라.
-
-*풀이.* 정의의 합을 둘로 가른다.
-
-$$
-\sum_{l=1}^{L} \bigl( b^{\sharp}_{k+1,l} - b^{\sharp}_{1,l} \bigr) = \sum_{l=1}^{L} b^{\sharp}_{k+1,l} - \sum_{l=1}^{L} b^{\sharp}_{1,l}.
-$$
-
-$v_{k+1}$ 행의 합에서 $v_1$ 행의 합을 뺀 것이다.
-
-**예시 4.2.** $n = 3$, $L = 2$ 의 행렬은 $2 \times 6$ 이다. 펼친 순서가 $(b^{\sharp}_{1,1}, b^{\sharp}_{1,2}, b^{\sharp}_{2,1}, b^{\sharp}_{2,2}, b^{\sharp}_{3,1}, b^{\sharp}_{3,2})$ 이므로, 두 행 모두 앞 두 칸 ($v_1$ 행) 이 $-1$ 이고, 첫 행은 $v_2$ 행의 두 칸이, 둘째 행은 $v_3$ 행의 두 칸이 $+1$ 이다.
-
-$$
-\boldsymbol{\mathcal{A}}^{\sharp} = \begin{pmatrix} -1 & -1 & 1 & 1 & 0 & 0 \\ -1 & -1 & 0 & 0 & 1 & 1 \end{pmatrix}.
-$$
-
-**짧은 문제 4.3.** $\mathbf{B}^{\sharp} \in \ker \boldsymbol{\mathcal{A}}^{\sharp}$ 일 조건을 행의 합으로 말하라.
-
-*풀이.* 짧은 문제 4.1 에서 모든 $k$ 에 대해 $v_{k+1}$ 행의 합이 $v_1$ 행의 합과 같아야 한다. 곧 $n$ 개 행의 합이 모두 같은 배열이다. $L = 1$ 이면 행 하나가 칸 하나라 「모든 칸이 같다」, 곧 절 1·2 의 $\operatorname{span}\{\mathbf{1}\}$ 로 돌아간다.
-
-**짧은 문제 4.4.** $\boldsymbol{\mathcal{A}}^{\sharp}$ 가 $\mathbb{R}^{n-1}$ 위로의 전사임을 보여라.
-
-*풀이.* $\mathbf{c} = (c_1, \ldots, c_{n-1}) \in \mathbb{R}^{n-1}$ 마다, 첫 열의 $v_{k+1}$ 칸에 $c_k$ 를 놓고 나머지 칸을 전부 $0$ 으로 둔 배열을 잡는다. 행의 합은 $v_1$ 행이 $0$, $v_{k+1}$ 행이 $c_k$ 이므로 짧은 문제 4.1 에서 낙하 이동의 $k$ 번째 성분은 $c_k - 0 = c_k$ 다. 이 배열은 $[0, b]^{n \times L}$ 이 아니라 $\mathbb{R}^{n \times L}$ 에서 잡은 것이라 칸이 음수여도 된다.
-
-**짧은 문제 4.5.** $\dim \ker \boldsymbol{\mathcal{A}}^{\sharp}$ 를 구하라.
-
-*풀이.* 짧은 문제 4.4 에서 $\boldsymbol{\mathcal{A}}^{\sharp}$ 의 계수는 $n - 1$ 이다. 계수·퇴화차수 정리(rank-nullity theorem)에서 $\dim \ker \boldsymbol{\mathcal{A}}^{\sharp} = nL - (n-1)$ 이다. 몇 경우를 세면 다음과 같다.
-
-| $(n, L)$ | $(2,1)$ | $(3,1)$ | $(2,2)$ | $(3,2)$ | $(2,3)$ | $(3,3)$ |
-|---|---|---|---|---|---|---|
-| $\dim \ker \boldsymbol{\mathcal{A}}^{\sharp}$ | $1$ | $1$ | $3$ | $4$ | $5$ | $7$ |
-
-**예시 4.6.** 길이 $L$ 이고 칸의 합이 $0$ 이며 서로 수직이고 길이가 $1$ 인 벡터 $L - 1$ 개를 헬머트(Helmert) 벡터라 부른다. $L = 2$ 이면 $(1, -1)/\sqrt{2}$ 하나, $L = 3$ 이면 $(1, -1, 0)/\sqrt{2}$ 와 $(1, 1, -2)/\sqrt{6}$ 둘이다. 일반 $L$ 에서도 같은 꼴로, 앞 칸들에 같은 양수를 놓고 그 다음 칸에 합이 $0$ 이 되게 음수를 놓은 뒤 길이를 $1$ 로 맞춘다.
-
-**예시 4.7.** 다음 배열 $1 + n(L-1)$ 개를 모은다.
-
-- $\mathbf{1}/\sqrt{nL}$ 하나.
-- 행마다 $L - 1$ 개. $v_i$ 행에 헬머트 벡터 하나를 넣고 다른 행은 전부 $0$ 으로 둔 배열.
-
-$n = 2$, $L = 3$ 이면 $1 + 2 \cdot 2 = 5$ 개이고, 그림 5 가 그 다섯 배열이다. 그림 5 의 $\Sigma$ 는 그 행의 합이다.
-
-![그림 5. $n = 2$, $L = 3$ 에서 예시 4.7 의 배열 다섯. 칸의 색은 값 (빨강 양수, 파랑 음수), 오른쪽 $\Sigma$ 는 행의 합.](attachments/261009_az_n2L3_kernel_basis.png){width=100%}
-
-**짧은 문제 4.8.** 예시 4.7 의 배열이 모두 $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ 에 드는가?
-
-*풀이.* 든다. 짧은 문제 4.3 으로 행의 합만 보면 된다. $\mathbf{1}/\sqrt{nL}$ 은 모든 행의 합이 $L/\sqrt{nL}$ 로 같다. 헬머트 벡터를 넣은 배열은 그 행의 합이 $0$ (헬머트 벡터의 칸의 합) 이고 다른 행도 $0$ 이라 모든 행의 합이 $0$ 으로 같다. 그림 5 의 $\Sigma$ 가 그것이다.
-
-**짧은 문제 4.9.** 예시 4.7 의 배열들이 서로 수직이고 길이가 $1$ 인가?
-
-*풀이.* 그렇다. 경우가 셋이다. 길이는 $\|\mathbf{1}/\sqrt{nL}\|^2 = nL/(nL) = 1$ 이고, 헬머트 벡터를 넣은 배열은 헬머트 벡터의 길이 $1$ 그대로다. 서로 다른 행에 넣은 두 배열은 $0$ 이 아닌 칸이 겹치지 않아 내적이 $0$ 이다. 같은 행에 넣은 두 배열의 내적은 헬머트 벡터끼리의 내적 $0$ 이다. $\mathbf{1}/\sqrt{nL}$ 과 헬머트 배열의 내적은 그 행의 합을 $\sqrt{nL}$ 로 나눈 것이라 $0$ 이다.
-
-**짧은 문제 4.10.** 예시 4.7 의 배열들이 $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ 의 정규직교 기저인가?
-
-*풀이.* 그렇다. 개수가 $1 + n(L-1) = nL - n + 1 = nL - (n-1)$ 로 짧은 문제 4.5 의 $\dim \ker \boldsymbol{\mathcal{A}}^{\sharp}$ 와 같다. 짧은 문제 4.8 에서 모두 $\ker \boldsymbol{\mathcal{A}}^{\sharp}$ 안에 있고, 짧은 문제 4.9 에서 정규직교라 일차독립이다. 차원과 같은 수의 일차독립 벡터는 기저다. 그래서 이 배열들을 열로 세운 행렬은 절 0 의 $\boldsymbol{\mathcal{Z}}^{\sharp}$ 로 쓸 수 있다. $\boldsymbol{\mathcal{Z}}^{\sharp}$ 의 여러 고르기 가운데 하나다.
-
-**예시 4.11.** $L$ 이 커져도 $(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger}$ 는 $L = 1$ 의 것에서 바로 나온다. $\boldsymbol{\mathcal{A}}^{\sharp}$ 의 각 행은 $-1$ 을 $L$ 개, $+1$ 을 $L$ 개 가지므로 $\boldsymbol{\mathcal{A}}^{\sharp}(\boldsymbol{\mathcal{A}}^{\sharp})^{\top}$ 의 칸은 $L = 1$ 일 때의 $L$ 배다 ($n = 3$ 이면 $\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$ 가 $L = 2$ 에서 $\begin{pmatrix} 4 & 2 \\ 2 & 4 \end{pmatrix}$ 가 된다). 또 $(\boldsymbol{\mathcal{A}}^{\sharp})^{\top}$ 의 $v_i$ 행 칸 $L$ 개는 모두 $L = 1$ 일 때의 $v_i$ 행과 같다. 정의식에 넣으면 $(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger}$ 의 $v_i$ 행 칸 $L$ 개는 모두 $L = 1$ 일 때 $v_i$ 행 값의 $1/L$ 이다. $n = 3$ 에서 $L = 1$ 이면 문제 2.5 의 $\tfrac{1}{3}\begin{pmatrix} -1 & -1 \\ 2 & -1 \\ -1 & 2 \end{pmatrix}$ 이고, $L = 2$ 이면 여섯 행이 $v_1, v_1, v_2, v_2, v_3, v_3$ 차례인 다음 행렬이다. 값이 $L = 1$ 의 $-1/3$, $2/3$ 의 절반인 $-1/6$, $1/3$ 이다.
-
-$$
-(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} = \frac{1}{6}\begin{pmatrix} -1 & -1 \\ -1 & -1 \\ 2 & -1 \\ 2 & -1 \\ -1 & 2 \\ -1 & 2 \end{pmatrix}.
-$$
-
-**짧은 문제 4.12.** $n = 3$, $L = 2$, $\boldsymbol{\upsilon} = (0.3,\ 0.8)$ 에서 $(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} \boldsymbol{\upsilon}$ 를 $3 \times 2$ 배열로 구하라.
-
-*풀이.* 예시 4.11 에서 각 행의 두 칸은 문제 2.7 의 값 $(-0.3667,\ -0.0667,\ 0.4333)$ 의 절반이다.
-
-$$
-(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} \boldsymbol{\upsilon} \approx \begin{pmatrix} -0.1833 & -0.1833 \\ -0.0333 & -0.0333 \\ 0.2167 & 0.2167 \end{pmatrix}.
-$$
-
-행의 합이 $(-0.3667,\ -0.0667,\ 0.4333)$ 이라 짧은 문제 4.1 로 낙하 이동은 $(-0.0667 + 0.3667,\ 0.4333 + 0.3667) = (0.3,\ 0.8)$ 로 돌아온다.
-
-**문제 4.13.** $n = 3$, $L = 2$ 에서 $\mathbf{B}^{\sharp} = \begin{pmatrix} 0.1 & 0.5 \\ 0.4 & 0.3 \\ 0.9 & 0.6 \end{pmatrix}$ 로 두고, 짧은 문제 4.10 의 $\boldsymbol{\mathcal{Z}}^{\sharp}$ 로 $\boldsymbol{\upsilon} = \boldsymbol{\mathcal{A}}^{\sharp}(\mathbf{B}^{\sharp})$, $\boldsymbol{\zeta} = (\boldsymbol{\mathcal{Z}}^{\sharp})^{\top} \mathbf{B}^{\sharp}$ 를 잡아 $\boldsymbol{\mathcal{T}}(\boldsymbol{\upsilon}, \boldsymbol{\zeta})$ 를 계산하라.
-
-*풀이.* 행의 합은 $0.6$, $0.7$, $1.5$ 이므로 짧은 문제 4.1 에서
-
-$$
-\boldsymbol{\upsilon} = (0.7 - 0.6,\ 1.5 - 0.6) = (0.1,\ 0.9).
-$$
-
-$L = 2$ 라 헬머트 벡터는 $(1, -1)/\sqrt{2}$ 하나이고, $\boldsymbol{\mathcal{Z}}^{\sharp}$ 의 열은 $\mathbf{1}/\sqrt{6}$ 과 행마다 하나씩 셋, 모두 넷이다. $\boldsymbol{\zeta}$ 의 성분은 $\mathbf{B}^{\sharp}$ 와 각 열의 내적이다.
-
-$$
-\boldsymbol{\zeta} = \Bigl( \tfrac{2.8}{\sqrt{6}},\ \tfrac{0.1 - 0.5}{\sqrt{2}},\ \tfrac{0.4 - 0.3}{\sqrt{2}},\ \tfrac{0.9 - 0.6}{\sqrt{2}} \Bigr) \approx (1.1431,\ -0.2828,\ 0.0707,\ 0.2121).
-$$
-
-$\boldsymbol{\mathcal{T}}(\boldsymbol{\upsilon}, \boldsymbol{\zeta}) = (\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} \boldsymbol{\upsilon} + \boldsymbol{\mathcal{Z}}^{\sharp} \boldsymbol{\zeta}$ 의 두 조각을 $3 \times 2$ 배열로 구한다. $(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} \boldsymbol{\upsilon}$ 은 예시 4.11 대로 $L = 1$ 값 $\tfrac{1}{3}(-1.0,\ -0.7,\ 1.7)$ 의 절반을 각 행의 두 칸에 놓은 것이다.
-
-$$
-(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger} \boldsymbol{\upsilon} \approx \begin{pmatrix} -0.1667 & -0.1667 \\ -0.1167 & -0.1167 \\ 0.2833 & 0.2833 \end{pmatrix}, \qquad \boldsymbol{\mathcal{Z}}^{\sharp} \boldsymbol{\zeta} \approx \begin{pmatrix} 0.2667 & 0.6667 \\ 0.5167 & 0.4167 \\ 0.6167 & 0.3167 \end{pmatrix}.
-$$
-
-더하면 $\boldsymbol{\mathcal{T}}(\boldsymbol{\upsilon}, \boldsymbol{\zeta}) = \begin{pmatrix} 0.1 & 0.5 \\ 0.4 & 0.3 \\ 0.9 & 0.6 \end{pmatrix} = \mathbf{B}^{\sharp}$ 이다.
-
-## 5. $\boldsymbol{\zeta}_{\mathbf{1}}$ 방향으로 잘라 부피 재기
-
-이 절도 $n=2$, $L=2$ 이고 $b=1$, $\boldsymbol{\mathcal{Z}}^{\sharp}$ 는 예시 3.1 의 것이다. $\boldsymbol{\mathcal{T}}(\boldsymbol{\upsilon},\boldsymbol{\zeta}):=(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger}\boldsymbol{\upsilon}+\boldsymbol{\mathcal{Z}}^{\sharp}\boldsymbol{\zeta}$ 는 낙하 이동 $\boldsymbol{\upsilon}$ 과 커널 좌표 $\boldsymbol{\zeta}$ 를 배열로 되돌리는 사상이고, 그 배열의 낙하 이동은 $\boldsymbol{\mathcal{A}}^{\sharp}\boldsymbol{\mathcal{T}}(\boldsymbol{\upsilon},\boldsymbol{\zeta})=\boldsymbol{\upsilon}$ 이다. 낙하 이동이 $\boldsymbol{\upsilon}$ 인 배열 가운데 칸이 모두 $[0,b]$ 안에 있는 것들의 커널 좌표를 모은 집합이
-
-$$
-\mathsf{Fiber}(\boldsymbol{\upsilon}):=\{\boldsymbol{\zeta}\in\mathbb{R}^{nL-(n-1)} : \boldsymbol{\mathcal{T}}(\boldsymbol{\upsilon},\boldsymbol{\zeta})\in[0,b]^{n\times L}\}
-$$
-
-이다. $n=2$ 라 $\boldsymbol{\upsilon}$ 는 수 하나이고, 이 절은 $\boldsymbol{\upsilon}=0.3$ 에서 $\mathbb{R}^3$ 의 집합 $\mathsf{Fiber}(0.3)$ 의 부피 $|\mathsf{Fiber}(0.3)|_{\mathrm{Leb}}$ 를 세 가지 방법으로 잰다.
-
-**예시 5.1.** $\boldsymbol{\mathcal{A}}^{\sharp}(\boldsymbol{\mathcal{A}}^{\sharp})^{\top}=4$ 라 $(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger}=(\boldsymbol{\mathcal{A}}^{\sharp})^{\top}/4$ 이고, $(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger}(0.3)$ 은 윗줄이 $-0.075$, 아랫줄이 $0.075$ 인 배열이다.
-
-예시 3.1 의 $\boldsymbol{\mathcal{Z}}^{\sharp}$ 를 넣으면 네 칸은
-
-$$
-\boldsymbol{\mathcal{T}}(0.3,\boldsymbol{\zeta})=\begin{pmatrix} -0.075+\tfrac{[\boldsymbol{\zeta}]_1}{2}+\tfrac{[\boldsymbol{\zeta}]_2}{\sqrt{2}} & -0.075+\tfrac{[\boldsymbol{\zeta}]_1}{2}-\tfrac{[\boldsymbol{\zeta}]_2}{\sqrt{2}} \\ 0.075+\tfrac{[\boldsymbol{\zeta}]_1}{2}+\tfrac{[\boldsymbol{\zeta}]_3}{\sqrt{2}} & 0.075+\tfrac{[\boldsymbol{\zeta}]_1}{2}-\tfrac{[\boldsymbol{\zeta}]_3}{\sqrt{2}} \end{pmatrix}
-$$
-
-이다. 아랫줄 합에서 윗줄 합을 빼면 $0.3$ 이다. $\boldsymbol{\zeta}_{\mathbf{1}}=(1,0,0)$ 이므로 $\zeta_{\parallel}=[\boldsymbol{\zeta}]_1$ 이고 $\boldsymbol{\zeta}_{\perp}=(0,\,[\boldsymbol{\zeta}]_2,\,[\boldsymbol{\zeta}]_3)$ 이다.
-
-**짧은 문제 5.2.** $\boldsymbol{\zeta}_{\perp}$ 를 고정하고 $\zeta_{\parallel}$ 를 $1$ 늘리면 네 칸은 각각 얼마 늘어나는가.
-
-*풀이.* 네 칸이 모두 $1/\sqrt{nL}=\tfrac{1}{2}$ 씩 늘어난다.
-
-$$
-\begin{aligned}
-\boldsymbol{\mathcal{T}}(\boldsymbol{\upsilon},\boldsymbol{\zeta}_{\perp}+\zeta_{\parallel}\boldsymbol{\zeta}_{\mathbf{1}})
-&= (\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger}\boldsymbol{\upsilon}+\boldsymbol{\mathcal{Z}}^{\sharp}\boldsymbol{\zeta}_{\perp}+\zeta_{\parallel}\boldsymbol{\mathcal{Z}}^{\sharp}\boldsymbol{\zeta}_{\mathbf{1}} \quad (\because \boldsymbol{\mathcal{T}}\text{ 의 정의}) \\
-&= \boldsymbol{\mathcal{T}}(\boldsymbol{\upsilon},\boldsymbol{\zeta}_{\perp})+\frac{\zeta_{\parallel}}{\sqrt{nL}}\,\mathbf{1} \quad (\because \text{문제 3.8})
-\end{aligned}
-$$
-
-문제 3.8 이 기저와 무관했으므로 이 기울기도 기저와 무관하다.
-
-**문제 5.3.** $\boldsymbol{\zeta}_{\perp}=(0,\,-0.2,\,0.1)$ 로 고정할 때 $\boldsymbol{\zeta}_{\perp}+\zeta_{\parallel}\boldsymbol{\zeta}_{\mathbf{1}}\in\mathsf{Fiber}(0.3)$ 이 되는 $\zeta_{\parallel}$ 전체의 길이를 구하라.
-
-*풀이.* 길이는 $1.2757$ 이다. 짧은 문제 5.2 로 조건은 모든 칸 $(i,l)$ 에서 $0\le[\boldsymbol{\mathcal{T}}(\boldsymbol{\upsilon},\boldsymbol{\zeta}_{\perp})]_{i,l}+\zeta_{\parallel}/\sqrt{nL}\le b$ 인 것이고, 정리하면
-
-$$
--\sqrt{nL}\,\min_{i,l}\,[\boldsymbol{\mathcal{T}}(\boldsymbol{\upsilon},\boldsymbol{\zeta}_{\perp})]_{i,l}\;\le\;\zeta_{\parallel}\;\le\;\sqrt{nL}\,\Bigl(b-\max_{i,l}\,[\boldsymbol{\mathcal{T}}(\boldsymbol{\upsilon},\boldsymbol{\zeta}_{\perp})]_{i,l}\Bigr)
-$$
-
-인 구간 하나다. 길이는 $\sqrt{nL}\,\bigl(b-(\max-\min)\bigr)$ 이고 이 값이 음수면 빈 집합이다. 이 $\boldsymbol{\zeta}_{\perp}$ 에서는 $\boldsymbol{\mathcal{T}}(0.3,\boldsymbol{\zeta}_{\perp})\approx\begin{pmatrix} -0.2164 & 0.0664 \\ 0.1457 & 0.0043 \end{pmatrix}$ 이다. 가장 작은 칸이 $(1,1)$ 의 $-0.2164$, 가장 큰 칸이 $(2,1)$ 의 $0.1457$ 이라 구간은 $[0.4328,\ 1.7086]$ 이다.
-
-**예시 5.4.** 부피는 조각 길이를 $\mathsf{Perp}(\boldsymbol{\zeta}_{\mathbf{1}})$ 위에서 적분한 것이다.
-
-$$
-|\mathsf{Fiber}(0.3)|_{\mathrm{Leb}}=\int_{\mathsf{Perp}(\boldsymbol{\zeta}_{\mathbf{1}})}\bigl|\{\zeta_{\parallel}\in\mathbb{R} : \boldsymbol{\zeta}_{\perp}+\zeta_{\parallel}\boldsymbol{\zeta}_{\mathbf{1}}\in\mathsf{Fiber}(0.3)\}\bigr|_{\mathrm{Leb}}\,d\boldsymbol{\zeta}_{\perp}
-$$
-
-일반적으로는 $\boldsymbol{\zeta}\mapsto(\boldsymbol{\zeta}_{\perp},\zeta_{\parallel})$ 가 $\mathsf{Perp}(\boldsymbol{\zeta}_{\mathbf{1}})\times\mathbb{R}$ 위로의 선형 등거리사상이라 부피가 그대로이고, 거기에 Fubini 를 쓴 것이다. 예시 3.1 의 기저에서는 $\boldsymbol{\zeta}_{\mathbf{1}}=(1,0,0)$ 이라 바깥 적분이 $([\boldsymbol{\zeta}]_2,[\boldsymbol{\zeta}]_3)$ 평면 위의 보통 이중적분이고 안쪽이 $[\boldsymbol{\zeta}]_1$ 방향 길이다. $\boldsymbol{\zeta}\in\mathsf{Fiber}(0.3)$ 이면 $[\boldsymbol{\zeta}]_2=(b^{\sharp}_{1,1}-b^{\sharp}_{1,2})/\sqrt{2}$ 와 $[\boldsymbol{\zeta}]_3=(b^{\sharp}_{2,1}-b^{\sharp}_{2,2})/\sqrt{2}$ 가 $[-1/\sqrt{2},\,1/\sqrt{2}]$ 안에 있다. $(\boldsymbol{\mathcal{Z}}^{\sharp})^{\top}(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger}=\mathbf{0}$ 이라 $\boldsymbol{\zeta}=(\boldsymbol{\mathcal{Z}}^{\sharp})^{\top}\boldsymbol{\mathcal{T}}(0.3,\boldsymbol{\zeta})$ 이기 때문이다. 그래서 바깥 적분을 $[-0.75,\,0.75]^2$ 위의 칸 가운데 규칙(간격 $0.002$)으로 계산하면 $|\mathsf{Fiber}(0.3)|_{\mathrm{Leb}}\approx 1.1803$ 이다.
-
-**문제 5.5.** 몬테카를로로 $|\mathsf{Fiber}(0.3)|_{\mathrm{Leb}}$ 를 재라.
-
-*풀이.* $1.1802$ (표준오차 $0.0009$) 이다. $\boldsymbol{\zeta}\in\mathsf{Fiber}(0.3)$ 이면 예시 5.4 로 $\boldsymbol{\zeta}=(\boldsymbol{\mathcal{Z}}^{\sharp})^{\top}\boldsymbol{\mathcal{T}}(0.3,\boldsymbol{\zeta})$ 이므로, 문제 3.10 으로 $[\boldsymbol{\zeta}]_1=\zeta_{\parallel}$ 은 $\boldsymbol{\mathcal{T}}(0.3,\boldsymbol{\zeta})$ 의 칸의 합을 $2$ 로 나눈 값이라 $[0,2]$ 안에 있고, 예시 5.4 로 나머지 두 좌표는 $[-1/\sqrt{2},\,1/\sqrt{2}]$ 안에 있다. 부피 $2\cdot\sqrt{2}\cdot\sqrt{2}=4$ 인 상자에 점을 $4{,}000{,}000$ 개 고르게 뿌려 $\mathsf{Fiber}(0.3)$ 에 든 비율에 $4$ 를 곱한다. 예시 5.4 의 $1.1803$ 과의 차이 $0.0001$ 은 표준오차보다 작다.
-
-**짧은 문제 5.6.** $\boldsymbol{\mathcal{T}}$ 를 $(\boldsymbol{\upsilon},\boldsymbol{\zeta})\in\mathbb{R}\times\mathbb{R}^3$ 에서 편 배열 $\mathbb{R}^4$ 로 가는 $4\times 4$ 행렬로 볼 때 $J:=|\det\boldsymbol{\mathcal{T}}|$ 를 구하라.
-
-*풀이.* $J=\tfrac{1}{2}$ 이다. 행렬의 첫 열은 $(\boldsymbol{\mathcal{A}}^{\sharp})^{\dagger}=(-\tfrac14,-\tfrac14,\tfrac14,\tfrac14)$ 이고 나머지 세 열은 $\boldsymbol{\mathcal{Z}}^{\sharp}$ 의 열이다. 첫 열은 $\boldsymbol{\mathcal{Z}}^{\sharp}$ 의 세 열과 각각 내적이 $0$ 이라 네 열이 서로 직교하고, 열이 서로 직교하면 $|\det|$ 는 열 길이의 곱이다. 길이는 $\tfrac{1}{2}, 1, 1, 1$ 이다.
-
-**문제 5.7.** $|\mathsf{Fiber}(0.3)|_{\mathrm{Leb}}$ 의 정확한 값을 구하라.
-
-*풀이.* $1.180333$ 이다. 칸 넷이 서로 독립이고 각각 $\mathrm{Unif}(0,1)$ 을 따르는 배열 $\mathbf{B}^{\sharp}$ 에서 $\boldsymbol{\mathcal{A}}^{\sharp}(\mathbf{B}^{\sharp})$ 의 분포를 두 가지로 적어 맞춘다. 첫째는 $\boldsymbol{\mathcal{T}}$ 로 변수를 바꾸는 것이다. 짧은 문제 5.6 으로 $J\neq0$ 이라 $\boldsymbol{\mathcal{T}}$ 는 가역이고, 실수의 보렐 집합 $\mathsf{Diff}$ 마다
-
-$$
-\begin{aligned}
-\mathbb{P}\bigl(\boldsymbol{\mathcal{A}}^{\sharp}(\mathbf{B}^{\sharp})\in\mathsf{Diff}\bigr)
-&= \bigl|\{\mathbf{B}^{\sharp}\in[0,1]^{2\times2} : \boldsymbol{\mathcal{A}}^{\sharp}(\mathbf{B}^{\sharp})\in\mathsf{Diff}\}\bigr|_{\mathrm{Leb}} \quad (\because b=1\text{ 이라 밀도가 }1) \\
-&= J\,\bigl|\{(\boldsymbol{\upsilon},\boldsymbol{\zeta}) : \boldsymbol{\upsilon}\in\mathsf{Diff},\ \boldsymbol{\mathcal{T}}(\boldsymbol{\upsilon},\boldsymbol{\zeta})\in[0,1]^{2\times2}\}\bigr|_{\mathrm{Leb}} \quad (\because \mathbf{B}^{\sharp}=\boldsymbol{\mathcal{T}}(\boldsymbol{\upsilon},\boldsymbol{\zeta})\text{ 로 변수 변환, }\boldsymbol{\mathcal{A}}^{\sharp}\boldsymbol{\mathcal{T}}(\boldsymbol{\upsilon},\boldsymbol{\zeta})=\boldsymbol{\upsilon}) \\
-&= J\int_{\mathsf{Diff}}|\mathsf{Fiber}(\boldsymbol{\upsilon})|_{\mathrm{Leb}}\,d\boldsymbol{\upsilon} \quad (\because \text{Fubini 와 }\mathsf{Fiber}\text{ 의 정의})
-\end{aligned}
-$$
-
-이므로 $\boldsymbol{\mathcal{A}}^{\sharp}(\mathbf{B}^{\sharp})$ 의 밀도는 $J\,|\mathsf{Fiber}(\boldsymbol{\upsilon})|_{\mathrm{Leb}}$ 이다. 둘째는 직접 계산이다. $\boldsymbol{\mathcal{A}}^{\sharp}(\mathbf{B}^{\sharp})=(b^{\sharp}_{2,1}-b^{\sharp}_{1,1})+(b^{\sharp}_{2,2}-b^{\sharp}_{1,2})$ 이고 두 괄호는 독립이며, 각각 밀도가 $\max(1-|x|,\,0)$ 인 삼각분포를 따른다. 그래서 $0.3$ 에서의 밀도는 두 삼각형의 합성곱 $\int_{\mathbb{R}}\max(1-|x|,0)\,\max(1-|0.3-x|,0)\,dx$ 이고, 숫자로 적분하면 $0.590167$ 이다. 두 밀도를 같게 놓고 $J$ 로 나누면 $|\mathsf{Fiber}(0.3)|_{\mathrm{Leb}}=1.180333$ 이다. 예시 5.4 의 $1.1803$, 문제 5.5 의 $1.1802\pm0.0009$ 와 맞는다.
-
-**짧은 문제 5.8.** 벽 집합 $\mathsf{A}^{-}_{1,1}:=\{\boldsymbol{\zeta}\in\mathsf{Fiber}(0.3) : [\boldsymbol{\mathcal{T}}(0.3,\boldsymbol{\zeta})]_{1,1}<0.2\}$ 에서 $\boldsymbol{\zeta}_{\perp}$ 하나를 고정했을 때 $\zeta_{\parallel}$ 조각의 길이는 최대 얼마인가.
-
-*풀이.* $0.2\sqrt{nL}=0.4$ 이다. 짧은 문제 5.2 로 칸 $(1,1)$ 은 $\zeta_{\parallel}$ 가 $1$ 늘 때 $\tfrac{1}{2}$ 씩 오르므로, 칸 $(1,1)$ 이 $[0,\,0.2)$ 에 머무는 $\zeta_{\parallel}$ 는 길이 $0.4$ 인 구간 하나다. 조각은 그 구간의 부분집합이다. 문제 5.3 의 $\boldsymbol{\zeta}_{\perp}$ 에서는 칸 $(1,1)$ 이 마침 가장 작은 칸이라 조각이 $[0.4328,\ 0.8328)$ 이고 길이 $0.4$ 를 꽉 채운다. 두께 $0.2$ 는 이 예제에서 정한 수이고, 원고에서는 같은 자리에 작은 양수 하나가 선다.
-
-그림 6 은 문제 5.3 의 $\boldsymbol{\zeta}_{\perp}$ 를 고정하고 $\zeta_{\parallel}$ 를 움직일 때 네 칸의 값을 그린 것이다. 네 직선의 기울기가 모두 $\tfrac{1}{2}$ 이다(짧은 문제 5.2). 네 직선이 회색 띠 $[0,1]$ 안에 다 드는 $\zeta_{\parallel}$ 가 파란 구간(문제 5.3)이고, 그 가운데 검은 직선 $b^{\sharp}_{1,1}$ 이 점선 $0.2$ 아래인 곳이 주황 구간(짧은 문제 5.8)이다.
-
-![그림 6. 문제 5.3 의 $\boldsymbol{\zeta}_{\perp}=(0,-0.2,0.1)$ 에서 $\zeta_{\parallel}$ 를 움직일 때 네 칸. 회색 띠 $[0,1]$, 파란 구간은 $\mathsf{Fiber}(0.3)$ 의 조각(길이 $1.2757$), 주황 구간은 $\mathsf{A}^{-}_{1,1}$ 의 조각(길이 $0.4$), 점선은 두께 $0.2$. 네 칸이 같은 기울기로 움직여서 조각 길이가 가장 높은 칸과 가장 낮은 칸의 차이로만 정해진다.](attachments/261009_az_slice_line.png)
-
-**문제 5.9.** $|\mathsf{A}^{-}_{1,1}|_{\mathrm{Leb}}$ 를 재라.
-
-*풀이.* 조각 적분으로 $0.2947$, 몬테카를로로 $0.2940$ (표준오차 $0.0005$) 이다. 조각 적분은 예시 5.4 와 같은 격자에서 조각 길이만 짧은 문제 5.8 의 것으로 바꾼 것이다.
-
-**짧은 문제 5.10.** $|\mathsf{A}^{-}_{1,1}|_{\mathrm{Leb}}\le 0.2\sqrt{nL}\,(b\sqrt{nL})^{nL-n}=1.6$ 이 성립하는 까닭을 적어라.
-
-*풀이.* 조각 길이가 $0.4$ 이하이고(짧은 문제 5.8), 조각이 비지 않는 $\boldsymbol{\zeta}_{\perp}$ 들이 $2$ 차원 $\mathsf{Perp}(\boldsymbol{\zeta}_{\mathbf{1}})$ 안에서 넓이 $(b\sqrt{nL})^{nL-n}=2^2=4$ 이하인 집합에 들기 때문이다. 넓이 쪽 까닭은 이렇다. $\boldsymbol{\zeta}\mapsto\boldsymbol{\mathcal{T}}(0.3,\boldsymbol{\zeta})$ 는 선형부가 등거리사상이라 거리를 보존하고 $\mathsf{Fiber}(0.3)$ 을 지름 $b\sqrt{nL}=2$ 인 정육면체 $[0,1]^{2\times2}$ 안으로 보낸다. 그래서 $\mathsf{Fiber}(0.3)$ 의 지름은 $2$ 이하이고, $\boldsymbol{\zeta}\mapsto\boldsymbol{\zeta}_{\perp}$ 는 거리를 늘리지 않으므로 $\boldsymbol{\zeta}_{\perp}$ 들의 지름도 $2$ 이하다. 지름이 $2$ 이하인 평면 집합은 한 변 $2$ 인 정사각형 안에 든다. 실제 값 $0.2947$ 은 상한 $1.6$ 보다 훨씬 작다. 상한은 조각 길이를 전부 $0.4$ 로, 바닥을 전부 정사각형으로 크게 잡은 것이기 때문이다.
-
-그림 7 은 조각 길이를 $\mathsf{Perp}(\boldsymbol{\zeta}_{\mathbf{1}})$ 의 두 좌표 $([\boldsymbol{\zeta}]_2,[\boldsymbol{\zeta}]_3)$ 위에 칠한 것이다. 숫자는 예시 5.4 와 문제 5.9 의 격자에서 다섯 칸마다 한 칸씩 찍었다. 왼쪽을 적분하면 $|\mathsf{Fiber}(0.3)|_{\mathrm{Leb}}$ 이고 오른쪽을 적분하면 $|\mathsf{A}^{-}_{1,1}|_{\mathrm{Leb}}$ 이다. 오른쪽 값은 어디서도 $0.4$ 를 넘지 않는다. 빨간 $\times$ 는 문제 5.3 의 $\boldsymbol{\zeta}_{\perp}$ 이다.
-
-![그림 7. $\mathsf{Perp}(\boldsymbol{\zeta}_{\mathbf{1}})$ 위의 조각 길이. 왼쪽 $\mathsf{Fiber}(0.3)$, 오른쪽 $\mathsf{A}^{-}_{1,1}$. 색은 그 점에서 $\zeta_{\parallel}$ 방향 조각의 길이, 빨간 $\times$ 는 그림 6 의 $\boldsymbol{\zeta}_{\perp}$. 오른쪽 값은 $0.4$ 를 넘지 않아서 부피가 $0.4$ 곱하기 조각이 비지 않는 바닥의 넓이 이하다.](attachments/261009_az_slice_maps.png)
+</details>
