@@ -14,7 +14,18 @@
 set -e
 
 cd ~/Dropbox/01-rsch/9999-Yechan
-[ -f .venv/bin/activate ] && source .venv/bin/activate
+# ★ 가드 — 없으면 멈춘다 (대표 결재 260827-01 판정 0188「가」)
+#   옛 판은 `[ -f … ] && source …` 였는데, && 리스트라 set -e 가 안 걸린다.
+#   그래서 환경이 없어도 **아무 말 없이** 시스템 파이썬으로 render 됐다.
+if [ -f .venv/bin/activate ]; then
+  source .venv/bin/activate
+else
+  echo "ERROR: .venv 를 못 잡았습니다 — $(readlink .venv 2>/dev/null || echo '링크가 아님/없음')"
+  echo "  이 머신에 ~/dropbox_mirror 가 아직 안 섰을 수 있습니다."
+  echo "  확인:  ls -la .venv ;  ls -d ~/dropbox_mirror"
+  echo "  이대로 두면 시스템 파이썬으로 render 되어 결과가 조용히 달라집니다."
+  exit 1
+fi
 
 # 선제 가드: precomposeunicode가 true가 아니면 NFD로 커밋될 위험
 PRECOMPOSE=$(git config --get core.precomposeunicode || echo "")
