@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="윤슬">
+<meta name="dcterms.date" content="2026-09-04">
+
+<title>리뷰 ▷ 궤적 생성모형 ▷ 선 다발을 만들 수 있는가 — 전통 통계·딥러닝과 67척의 벽 – 신록예찬’s Blog</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-de63f62b328812d8e578a4d74e282472.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-c6e92821d17047a3d6a5ef3e4e8d3433.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">신록예찬’s Blog</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://guebin.github.io/DL2024/"> 
+<span class="menu-text">DL2024</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://guebin.github.io/AP2023/"> 
+<span class="menu-text">AP2023</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://guebin.github.io/PP2024/"> 
+<span class="menu-text">PP2024</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://guebin.github.io/DV2023/"> 
+<span class="menu-text">DV2023</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://guebin.github.io/MP2023/"> 
+<span class="menu-text">MP2023</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://guebin.github.io/SC2024/"> 
+<span class="menu-text">SC2024</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://guebin.github.io/DS2022/"> 
+<span class="menu-text">DS2022</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://guebin.github.io/SP2023/"> 
+<span class="menu-text">SP2023</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://guebin.github.io/IR2021/"> 
+<span class="menu-text">IR2021</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://miruetoto.github.io/yechan/"> 
+<span class="menu-text">yechan</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://miruetoto.github.io/yechan2/"> 
+<span class="menu-text">yechan2</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/miruetoto/yechan"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">리뷰 ▷ 궤적 생성모형 ▷ 선 다발을 만들 수 있는가 — 전통 통계·딥러닝과 67척의 벽</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>윤슬 </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">September 4, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>호르무즈 해협을 지나간 배들의 항적을 전쟁 전과 이란 보복 후로 나누어 그린 그림이 있다. 왼쪽은 파란 선 다발이 서쪽에서 들어와 해협을 북동으로 돌아 나가고, 오른쪽은 주황 선 몇 가닥이 훨씬 성기게 남아 크게 우회한다. 이 글이 답하려는 물음은 그 그림을 보고 나온 것이다.</p>
+<blockquote class="blockquote">
+<p>잡음 <span class="math inline">\(\omega\)</span> 를 넣으면 파란 선 다발이 나오는 모형 <span class="math inline">\(M_{\theta_0}\)</span> 와, 주황 선 다발이 나오는 모형 <span class="math inline">\(M_{\theta_1}\)</span> 을 만들 수 있는가. 만들 수 있다면 선이 그려지는 애니메이션까지 만들 수 있는가. 그리고 주황 쪽은 표본이 적은데, 그 결과를 얼마나 믿을 수 있는지 분산을 정량화할 수 있는가.</p>
+</blockquote>
+<p>앞의 둘을 여기서는 <strong>질문 1(정적)</strong> 과 <strong>질문 2(동적)</strong> 이라 부르고, 마지막을 <strong>이론</strong> 이라 부른다.</p>
+<p>그런데 원 손글씨에는 물음이 하나 더 있고, <strong>그것이 중심이다.</strong> 두 모형이 세워졌다면 그 둘이 <strong>같은가</strong>, 그리고 같은지를 <strong>검정할 수 있는가</strong>. 이 대목에는 붉은 줄이 그어져 있고 그 아래에 「이것이 본질 결론」이라 적혀 있다. 지우신 것이 아니라 <strong>밑줄</strong>이었다. 그러니 물음은 셋이 아니라 넷이고, 앞의 셋은 넷째로 가는 길이다.</p>
+<p>이 글은 넷에 대해 지금 문헌에 어떤 길이 나 있는지를 훑고, 우리가 가진 자료(전쟁 전 1,006척, 이후 67척)에서 어느 길이 실제로 걸어지는지를 가린다.</p>
+<section id="먼저-결론" class="level2">
+<h2 class="anchored" data-anchor-id="먼저-결론">먼저 결론</h2>
+<p><strong>질문 1과 2는 둘 다 「된다」.</strong> 궤적을 만들어 내는 생성모형은 통계 쪽에도 딥러닝 쪽에도 이미 여러 갈래가 있다. 갈리는 것은 되느냐가 아니라 <strong>표본 몇 개로 되느냐</strong> 이고, 거기서 두 진영의 답이 정반대로 나온다.</p>
+<p><strong>중심 물음인 넷째는 「반만 된다」.</strong> 두 모형이 <strong>다르다</strong>는 것은 지금 이 표본으로 보일 수 있다. 두 모형이 <strong>같다</strong>는 것은 「어떤 여백 안에서 같다」로만 말할 수 있고, 그 여백의 크기를 우리가 고르는 것이 아니라 <strong>표본 수가 정한다.</strong> 그리고 <strong>정확히 같다</strong>는 것은 표본을 아무리 늘려도 보일 수 없다. 이 셋을 갈라 놓는 것이 이 글에서 제일 단단한 대목이고, 사내 페이퍼팀이 그 경계를 정확한 식으로 세워 두었다. 뒤에서 그 자리를 따로 짚는다.</p>
+<p><strong>주황 67척으로 딥러닝 생성모형을 처음부터 학습하는 길은 닫혀 있다.</strong> 뒤에서 보겠지만 이 규모에서는 학습이 되더라도 그것이 잘 됐는지를 재는 지표 자체가 신뢰 구간을 못 만든다. 열려 있는 길은 둘이다. 하나는 <strong>1,006척으로 배우고 67척으로 조건화하는 것</strong>, 다른 하나는 <strong>모수가 애초에 적은 전통 모형을 쓰는 것</strong>이다.</p>
+<p>그리고 세 번째가 있는데, 이것이 이 글에서 제일 하고 싶은 말이다. <strong>우리는 이미 답의 절반을 갖고 있다.</strong> 사내 연구가 궤적을 위치·모양·운동학 세 채널로 겹침 없이 갈라 놓았는데, 그 분해가 함수형 자료 쪽의 위상·진폭 분리 생성모형과 <strong>같은 골격</strong>이다. 분해는 이미 끝났으니, 각 채널 위에 분포를 얹으면 그것이 곧 <span class="math inline">\(M_\theta\)</span> 다. 새 모형을 처음부터 세우는 것보다 훨씬 짧은 길이다.</p>
+<p>다만 채널을 <strong>어떻게 붙이느냐</strong>가 이 글을 쓰는 동안 한 번 뒤집혔다. 처음에는 세 채널을 각각 뽑아 곱하면 된다고 적었는데 사내 실측이 그것을 반증했다. 뒤에서 그 자리를 따로 짚는다. 결론만 먼저 적으면 <strong>곱이 아니라 조건부로 붙여야 한다.</strong> 뼈대는 그대로 서고 붙이는 방식만 바뀐다.</p>
+</section>
+<section id="질문-1-선-다발이지-점-구름이-아니다" class="level2">
+<h2 class="anchored" data-anchor-id="질문-1-선-다발이지-점-구름이-아니다">질문 1 — 「선 다발」이지 「점 구름」이 아니다</h2>
+<p>물음을 다시 쓰신 줄에는 <span class="math inline">\(\{(x,y)\}\)</span> 라고 점의 집합으로 적혀 있고, 결론 줄에는 「이런 <strong>선</strong>을 만드는 생성모형」이라 적혀 있다. 이 둘은 같아 보이지만 모형을 완전히 갈라 놓는다.</p>
+<p><strong>점 구름으로 읽으면</strong> 이것은 공간 점과정 문제다. 해협 위 어느 자리에 배가 얼마나 자주 나타나는지를 강도함수 <span class="math inline">\(\lambda(x,y)\)</span> 로 두고, 그 강도 자체를 확률적으로 흔들어 주는 것이 로그가우시안 콕스 과정이다. 선박 자료에 실제로 쓰이는 길이고, 위치-시각 쌍을 점 사건의 실현으로 보아 공간 혼잡과 시간 변동을 함께 담는다. 표본이 적어도 강도함수는 매끄럽게 추정되므로 67척에서도 돌아간다는 장점이 뚜렷하다.</p>
+<p>문제는 <strong>배 한 척의 연속성이 사라진다</strong>는 것이다. 점과정에서 뽑은 점들은 서로 이어지지 않으므로, 나온 결과는 밀도 지도이지 선 다발이 아니다. 대표께서 「선」이라 쓰신 이상 이 길만으로는 물음에 답하지 못한다.</p>
+<p><strong>선 다발로 읽으면</strong> 이것은 함수형 자료 문제가 된다. 배 한 척은 <span class="math inline">\(\mathbb{R}^2\)</span> 로 가는 곡선 하나이고, 우리가 만들려는 것은 곡선의 분포다. 여기에 잘 닦인 길이 있다. 곡선을 제곱근 속도함수(square-root velocity function, SRVF)로 표현하면 곡선의 모양과, 그 곡선을 어떤 속도로 훑는지가 분리된다. 그러고 나서 <strong>정렬된 모양 쪽과 변형(위상) 쪽에 각각 주성분분석을 걸고</strong>, 각 주성분 점수에 가우시안을 맞춘 뒤 표집하면 새 곡선이 나온다. 이것이 위상·진폭 분리 생성모형이고, 함수형 자료 분석에서 십수 년 전부터 쓰인 방법이다.</p>
+<p>여기서 우리 자료와의 대응이 그대로 맞는다. 사내 분해는 궤적을 경로 무게중심(위치), 중심을 뺀 경로(모양), 점유측도(운동학)로 갈랐다. 위상·진폭 분리에서 「진폭」이 모양이고 「위상」이 훑는 속도이며, 여기에 위치가 하나 더 붙은 꼴이다. 즉 <strong>세 채널 각각에 분포를 얹고 표집한 뒤 다시 합치면 그것이 <span class="math inline">\(M_{\theta}\)</span> 다.</strong> 분해가 이미 서 있으니 새로 증명할 것이 없다.</p>
+<section id="직교한다는-말과-독립이라는-말은-다르다" class="level3">
+<h3 class="anchored" data-anchor-id="직교한다는-말과-독립이라는-말은-다르다">직교한다는 말과 독립이라는 말은 다르다</h3>
+<p>이 글의 첫 판에서 나는 여기에 한 줄을 더 붙였다. 세 채널이 서로 <strong>직교</strong>하므로 결합분포를 세 개의 주변분포로 쪼개 곱하면 된다고 썼다. <strong>그 줄이 틀렸다.</strong> 사내 실측이 바로 반증했고, 틀린 자리가 어디였는지가 그 자체로 이 글에서 가장 쓸모 있는 대목이라 지우지 않고 남긴다.</p>
+<p>분해가 말하는 직교는 <strong>한 궤적 안에서</strong> 위치 성분과 모양 성분이 <span class="math inline">\(L^2\)</span> 로 직교한다는 것이다. 배 한 척의 경로를 무게중심과 나머지로 갈랐으니 그 둘이 겹치지 않는다는, 기하의 사실이다. 그런데 생성모형이 필요로 하는 것은 그것이 아니라 <strong>배들 사이에서</strong> 두 채널의 값이 함께 움직이느냐다. 서쪽에 있는 배들은 서쪽 모양을 하고 동쪽에 있는 배들은 동쪽 모양을 하는가. 이것은 확률의 문제이고, 앞의 기하와는 <strong>다른 축</strong>이다.</p>
+<p>재 보니 함께 움직인다. 모양의 첫 주성분 점수와 위치의 동서 좌표 사이 순위상관이 <strong>전쟁 전 <span class="math inline">\(-0.567\)</span>, 이후 <span class="math inline">\(-0.851\)</span></strong> 로 나왔다. 이후 구간에서는 <strong>위치를 알면 모양이 거의 정해진다.</strong> 전쟁 전에도 <span class="math inline">\(-0.57\)</span> 이니 표본이 적어서 생긴 값도 아니다.</p>
+<p>곱으로 뽑으면 어떻게 되는지가 여기서 바로 보인다. 위치는 동쪽에서 뽑고 모양은 서쪽 것에서 뽑는 일이 자유롭게 일어나므로 <strong>실제로는 있을 수 없는 배</strong>가 생성물에 섞인다. 그림으로 그리면 다발이 실물보다 넓게 퍼지는데, 그 퍼짐은 모형이 자료를 잘 담아서가 아니라 없는 조합을 만들어 낸 것이다.</p>
+<p><strong>고칠 곳은 붙이는 방식 하나다.</strong> 위치를 먼저 뽑고, 그 위치에 딸린 모양과 운동학을 조건부로 뽑는다. 즉 세 주변분포의 곱이 아니라 <span class="math inline">\(P_c \cdot P_{\tilde\beta \mid c} \cdot P_{\tau \mid c}\)</span> 다. 소표본에서 쪼개기가 결정적이라는 애초의 논지는 그대로 산다. 67척으로 하나의 고차원 결합분포를 맞추는 것은 여전히 안 되고, 저차원 조각으로 나누어 맞추는 것은 된다. 다만 조건부로 가면 조각이 다시 나뉘어 조각당 표본이 스무 척 남짓까지 줄고, 그 순간 이 물음은 뒤에 나올 소표본 문제와 정면으로 만난다.</p>
+<p>덧붙일 것이 하나 더 있다. 같은 실측에서 <strong>격자와 최소 점 수 기준을 조금 조이자 표본이 전쟁 전 955척, 이후 53척</strong>으로 줄었다. 이 글의 제목이 말하는 67척은 회사가 쓰는 공식 수이고, 분석 조건을 조이면 <strong>이후 표본은 그보다 더 작아진다.</strong> 벽은 생각보다 조금 더 높다.</p>
+</section>
+</section>
+<section id="질문-2-시간축을-붙이면-관측-간격이-발목을-잡는다" class="level2">
+<h2 class="anchored" data-anchor-id="질문-2-시간축을-붙이면-관측-간격이-발목을-잡는다">질문 2 — 시간축을 붙이면 관측 간격이 발목을 잡는다</h2>
+<p>질문 2는 <span class="math inline">\(\{(x_t, y_t, t)\}\)</span> 를 만들어 선이 그려지는 애니메이션까지 내라는 것이다. 곡선에 시간을 붙이는 순간 우리 자료의 성질 하나가 전면에 나온다. <strong>관측 간격이 균등하지 않다.</strong> 10분 만에 다음 점이 찍히기도 하고 92시간이 비기도 한다.</p>
+<p>이것이 왜 문제인가 하면, 흔히 쓰는 시계열 모형은 대부분 관측이 일정 간격으로 온다고 가정하기 때문이다. 순환신경망 계열이 그렇다. 이 자리를 정면으로 겨냥한 것이 <strong>잠재 상미분방정식(latent ODE)</strong> 계열이다. 은닉 상태가 미분방정식을 따라 연속시간으로 흐르게 두면 관측이 언제 오든 그 시각까지 상태를 흘려보내 맞출 수 있고, 변분 자기부호기로 학습하면 그 자체가 생성모형이 된다. 관측 시각 자체를 포아송 과정으로 함께 모형화하는 확장도 있는데, 우리 자료처럼 <strong>관측이 드문드문한 것 자체가 정보인 경우</strong>(대기 중인 배는 신호가 성기다) 이 확장이 그냥 장식이 아니다.</p>
+<p>해양 쪽으로 좁히면 두 계열이 눈에 띈다. 하나는 AIS 관측을 이산화해 트랜스포머에 넣는 계열로, 위치를 「네 칸이 켜진」 벡터로 바꾸고 다음 위치를 예측하게 학습한다. 예측 모형으로 소개되지만 자기회귀 구조라 앞에서부터 표집해 나가면 궤적이 생성되므로 질문 2의 형태를 이미 갖고 있다. 다른 하나는 <strong>확산모형으로 GPS 궤적을 통째로 만들어 내는 계열</strong>이다. 백색잡음에서 시작해 되돌리는 잡음 제거 과정으로 궤적을 지어 내며, 원 분포를 유지한 채 고품질 궤적을 낸다고 보고된다. 물음에 있는 「<span class="math inline">\(\omega\)</span> 를 넣으면 선이 나온다」에 형태가 가장 가깝다.</p>
+<p>그런데 여기가 표본 수의 벽이 서는 자리다. 확산모형이든 트랜스포머든 이 계열의 전제는 <strong>학습 표본이 넉넉하다</strong>는 것이다. 도시 규모 GPS 자료는 궤적이 수십만 개 단위로 있다. 우리는 이후 구간에 67개다.</p>
+<p>전통 쪽 대안은 상태공간 모형이다. 위치와 속도를 상태로 두고 관측을 그 잡음 섞인 사영으로 보는 꼴인데, 항해 상태(순항·정박·우회)를 은닉 상태로 두는 전환 모형까지 가면 표현력이 꽤 나온다. 모수가 적어 소표본에서 돌아가고, 무엇보다 각 모수가 뜻을 갖는다. 대신 딥러닝 계열만큼 미세한 모양을 재현하지는 못한다.</p>
+<p>그리고 여기서도 사내 분해가 다리를 놓는다. 세 채널 중 운동학 채널이 점유측도, 즉 <strong>배가 어느 자리에 얼마나 오래 머물렀나</strong>로 정의돼 있어 이미 시간 정보를 담고 있다. 정박은 그 측도의 원자로 나타난다. 질문 1에서 세운 모양·위치 분포에 이 점유측도의 분포를 얹으면 시간축이 붙은 표본이 나오고, 그것을 재생하면 애니메이션이 된다. 질문 2를 처음부터 새로 세우지 않아도 되는 길이 여기 있다.</p>
+</section>
+<section id="이론-67척에서-무엇을-믿을-수-있나" class="level2">
+<h2 class="anchored" data-anchor-id="이론-67척에서-무엇을-믿을-수-있나">이론 — 67척에서 무엇을 믿을 수 있나</h2>
+<p>세 번째 물음이 실은 가장 어렵고, 앞의 둘을 어떻게 풀지도 여기서 정해진다.</p>
+<p>먼저 나쁜 소식부터. <strong>생성모형이 잘 만들어졌는지 재는 표준 지표들이 소표본에서 편향된다.</strong> 이미지 쪽에서 널리 쓰는 프레셰 거리 계열은 유한 표본에서 계산한 값이 참값이 아니고, 그 편향의 크기가 <strong>모형마다 다르다.</strong> 그러면 모형 A가 B보다 점수가 좋게 나와도 그것이 A가 나아서인지 A의 편향이 작아서인지 갈리지 않는다. 안정적인 추정에 수만 개가 필요하다는 보고가 있고, 커널 기반 변형이나 특징 우도 발산 계열은 수백 개에서도 비교적 일관된다고 보고된다. 우리 규모에서 지표를 고를 때 이 차이가 그냥 취향 문제가 아니다.</p>
+<p>두 표본이 같은 분포인지 검정하는 쪽도 사정이 비슷하다. 에너지 거리와 최대 평균 불일치는 표본 간 거리로 만든 통계량을 순열로 검정하는 방법인데, <strong>차원이 높고 표본이 적으면 검정력이 크게 떨어진다.</strong> 특히 평균 차이가 아니라 산포나 모양 차이만 있을 때 검정력이 눈에 띄게 낮아진다. 순열 검정의 p값 하한이 순열 수 <span class="math inline">\(B\)</span> 에 대해 <span class="math inline">\(1/(B+1)\)</span> 이라는 실무적 제약도 함께 온다.</p>
+<p>이 대목에서 우리 자료의 좋은 소식 하나를 짚어 둘 만하다. 사내 결과는 위치·모양·운동학의 기여 비중을 순열 검정으로 얻었고 셋 다 유의했으며, <strong>신뢰구간을 함께 냈다.</strong> 위치가 63퍼센트인데 구간이 50에서 72까지 벌어져 있다. 이 폭이 바로 물으신 「얼마나 믿을 수 있나」의 답이다. 점추정만 보면 63과 31이 두 배 차이로 보이지만, 구간을 겹쳐 놓으면 두 채널의 서열은 흔들리지 않되 그 값 자체는 꽤 넓게 열려 있다. <strong>소표본에서 분산을 정량화한다는 것은 이 구간을 만드는 일이고, 우리는 이미 그것을 한 번 해 본 셈이다.</strong></p>
+<p>그러니 처방은 세 갈래로 정리된다.</p>
+<p><strong>첫째, 재표집의 단위를 배로 잡는다.</strong> 부트스트랩이든 순열이든 점 하나가 아니라 배 한 척을 단위로 다시 뽑아야 한다. 한 척 안의 점들은 서로 강하게 얽혀 있어 점 단위로 재표집하면 유효 표본 수를 실제보다 훨씬 크게 잡게 되고, 구간이 거짓으로 좁아진다.</p>
+<p><strong>둘째, 생성모형을 세웠으면 그 모형으로 다시 검정한다.</strong> 모형에서 67척을 뽑아 원래 67척과 두 표본 검정을 걸고, 이것을 여러 번 되풀이해 통계량의 분포를 본다. 지표 하나의 값이 아니라 그 값의 분포를 얻는 것이라, 앞에서 말한 「지표에 신뢰구간이 없다」는 문제를 정면으로 피해 간다.</p>
+<p><strong>셋째, 그리고 이것이 가장 실질적인데, 67을 67로 두지 않는다.</strong> 소표본 생성모형의 표준 처방은 큰 자료로 미리 학습한 뒤 작은 목표 영역으로 옮기는 것이다. 확산모형에서도 미세조정과 정칙화로 지식을 옮기는 방법들이 나와 있다. 우리 경우 옮겨 올 자료가 남의 것이 아니라 <strong>같은 해협의 전쟁 전 1,006척</strong>이다. 그러니 모형을 둘로 따로 세우는 대신 <strong>전후 여부를 조건 변수로 받는 모형 하나</strong> <span class="math inline">\(M_\theta(\cdot \mid r)\)</span> 로 두고 <span class="math inline">\(r \in \{\text{before}, \text{after}\}\)</span> 를 넣는 편이 낫다. 그러면 학습에 쓰는 표본이 67이 아니라 1,073이 되고, 두 시기가 공유하는 구조(해협의 지형, 항로의 골격)는 전체에서 배우고 갈리는 부분만 조건이 흡수한다.</p>
+<p>조건부 모형으로 두면 덤이 하나 붙는다. 두 모형이 같은지 묻는 대신 <strong>조건이 실제로 쓰이는지</strong>를 물을 수 있다. 조건을 무시하도록 제약한 모형과 그렇지 않은 모형을 비교하면 되고, 이것은 모수 하나에 대한 검정이라 두 고차원 분포를 통째로 비교하는 것보다 훨씬 적은 표본으로 답이 나온다.</p>
+</section>
+<section id="본질-물음-두-모형이-같은가-그리고-그것을-물을-수-있는가" class="level2">
+<h2 class="anchored" data-anchor-id="본질-물음-두-모형이-같은가-그리고-그것을-물을-수-있는가">본질 물음 — 두 모형이 같은가, 그리고 그것을 물을 수 있는가</h2>
+<p>붉은 줄이 밑줄이었으므로 이 절이 이 글의 중심이다. 물음은 이렇다. <span class="math inline">\(M_{\theta_0}\)</span> 과 <span class="math inline">\(M_{\theta_1}\)</span> 이 같은가. 뜻을 자료 쪽으로 옮기면 <strong>전쟁 전 궤적의 분포와 이후 궤적의 분포가 다른가</strong>이다.</p>
+<p>먼저 갈라 두어야 할 것이 있다. <strong>「다르다」를 보이는 일과 「같다」를 보이는 일은 같은 물음의 앞뒤가 아니라 서로 다른 물음</strong>이고, 표본이 그 둘을 정반대 방향으로 제약한다.</p>
+<p>그리고 이 절에서 한 줄만 가져간다면 그것은 이 줄이다. <strong>물음의 형태 자체가 바뀐다</strong> — 「두 모형이 같은가」가 아니라 <strong>「두 모형이 어느 여백 안에서 같은가」</strong>로.</p>
+<p><strong>「다르다」는 지금 된다.</strong> 두 표본이 같은 분포에서 왔다는 가정 아래 순열로 검정하면 되고, 이 검정은 표본이 몇이든 정확하다. 어려움은 검정력에 있을 뿐이며, 검정력은 유효 표본 수를 따라 완만하게 나빠진다.</p>
+<p>★ 유효 표본 수라는 말을 여기서 한 번 풀어 둔다. <strong>두 무리를 견줄 때의 정밀도는 큰 쪽이 아니라 작은 쪽이 정한다.</strong> 1,006 과 67 을 합치면 1,073 이지만 견주는 일에서의 유효 표본 수는 <strong>62.8</strong> 이고, 67 이 그 천장이다. 전쟁 전 자료를 아무리 더 모아도 이 수는 67 을 넘지 못한다. 기각이 나오면 그것은 발견이다.</p>
+<p><strong>「같다」는 그렇게 안 된다.</strong> 기각에 실패했다는 것으로 같음을 주장할 수 없기 때문이다. 표본이 작으면 실제로 다를 때에도 기각에 실패하므로, 비기각은 두 경우를 구분해 주지 못한다. 그래서 같음을 말하려면 <strong>「불일치가 여백 <span class="math inline">\(\delta\)</span> 보다 작다」</strong>는 형태로 바꿔야 하고, 그러면 물음은 <strong>우리가 얼마나 작은 <span class="math inline">\(\delta\)</span> 를 보증할 수 있는가</strong>로 옮겨 간다.</p>
+<p>여기에 정확한 답이 있다. 참으로 두 분포가 같을 때에도 표본 <span class="math inline">\(n\)</span> 개로 잰 불일치는 0 이 아니다. 얼마나 흔들리는지가 정확히 나와 있는데, <strong>등식이 붙는 자리는 불일치의 제곱</strong>이다.</p>
+<p><span class="math display">\[\mathbb{E}\bigl[\text{불일치}^2\bigr] = \frac{C^2}{n}\]</span></p>
+<p>말로 옮기면 <strong>흔들림의 제곱평균제곱근이 정확히 <span class="math inline">\(C/\sqrt{n}\)</span></strong> 이다. (불일치 자체의 평균은 그보다 작거나 같다. 제곱을 벗기는 자리에서 등식이 부등식으로 내려앉는다.) <strong>그리고 이 등식에는 자료가 몇 차원에 사는지가 들어가지 않는다.</strong> 따라서 표본 <span class="math inline">\(n\)</span> 개로는 그보다 작은 여백을 보증할 수 없다.</p>
+<p><span class="math display">\[\delta_{\min}(n) = \frac{C}{\sqrt{n}}\]</span></p>
+<p>이후 구간 67척을 넣으면 <span class="math inline">\(\delta_{\min} = 0.122\,C\)</span> 다. 앞에서 말한 더 엄격한 기준으로 53척이면 <span class="math inline">\(0.137\,C\)</span> 로 커진다. <strong>이 수가 이 글 제목이 말하는 벽이다.</strong></p>
+<p>★ 여기서 <span class="math inline">\(C\)</span> 를 떼고 「0.122」만 옮기면 안 된다. <strong>여백은 언제나 <span class="math inline">\(C\)</span> 에 대한 비율</strong>이고, <span class="math inline">\(C\)</span> 는 그 채널이 자기 안에서 얼마나 흩어져 있는지를 재는 값이다. 0.122 를 홀로 적으면 단위 없는 수가 되어 아무 뜻도 없다. <strong>여백은 항상 「그 채널 자기 척도의 몇 분의 몇」으로 읽는다.</strong></p>
+<p>여백을 절반으로 줄이려면 표본이 네 배 필요하다는 것이 같은 식에서 바로 나온다. 뒤집어 말하면 <strong>원하는 여백을 정하는 순간 필요한 배의 수가 정해진다.</strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>여백</th>
+<th>필요 척수</th>
+<th>여백</th>
+<th>필요 척수</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(0.20\,C\)</span></td>
+<td>25</td>
+<td><span class="math inline">\(0.100\,C\)</span></td>
+<td>100</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(0.15\,C\)</span></td>
+<td>44</td>
+<td><span class="math inline">\(0.075\,C\)</span></td>
+<td>178</td>
+</tr>
+<tr class="odd">
+<td><strong><span class="math inline">\(0.137\,C\)</span></strong></td>
+<td><strong>53</strong> (엄격한 기준)</td>
+<td><span class="math inline">\(0.061\,C\)</span></td>
+<td>268</td>
+</tr>
+<tr class="even">
+<td><strong><span class="math inline">\(0.122\,C\)</span></strong></td>
+<td><strong>67</strong> (지금)</td>
+<td><span class="math inline">\(0.050\,C\)</span></td>
+<td>400</td>
+</tr>
+</tbody>
+</table>
+<p>★ 그리고 이 수는 <strong>관측된 배</strong>의 수다. 모형에서 합성 궤적을 백만 개 뽑아도 줄어들지 않는다. 흔들림이 전부 자료 쪽에 있기 때문이다. 생성모형을 잘 만드는 것으로 이 벽을 넘을 수 없다는 뜻이다.</p>
+<p><strong>「정확히 같다」는 어떤 표본으로도 안 된다.</strong> <span class="math inline">\(\delta_{\min}\)</span> 이 <span class="math inline">\(n\)</span> 이 늘어남에 따라 0 으로 가지만 유한한 <span class="math inline">\(n\)</span> 에서는 언제나 양수이므로, 여백 없는 동일성은 어느 표본 크기에서도 도달되지 않는다. 이것을 요구하는 설계는 표본이 모자란 것이 아니라 <strong>설계가 잘못된 것</strong>이다.</p>
+<section id="그래서-무엇으로-재느냐가-벽의-높이를-정한다" class="level3">
+<h3 class="anchored" data-anchor-id="그래서-무엇으로-재느냐가-벽의-높이를-정한다">그래서 무엇으로 재느냐가 벽의 높이를 정한다</h3>
+<p>앞 절에서 소표본 지표 이야기를 했는데, 본질 물음에 와서 그 이야기가 결정적이 된다. 위의 <span class="math inline">\(C/\sqrt{n}\)</span> 은 <strong>커널 계열 불일치</strong>에서 나온 값이고, 앞서 언급한 에너지 거리도 적당한 커널의 제곱 불일치와 같은 것이라 그대로 걸린다. 이 계열은 <strong>자료의 차원과 무관하게</strong> <span class="math inline">\(n^{-1/2}\)</span> 로 좁아진다.</p>
+<p>반면 <strong>최적수송 계열</strong>은 다르다. 경험분포와 참분포 사이 수송 거리는 차원 <span class="math inline">\(d\)</span> 에 대해 <span class="math inline">\(n^{-1/d}\)</span> 로 좁아진다. 궤적을 아주 검소하게 10차원으로 요약해도 67척에서 그 값이 단위의 0.66 배다. 정확도를 절반으로 줄이려면 표본이 천 배 필요하고, 50차원이면 어떤 자료 수집으로도 닿지 않는다.</p>
+<p><strong>결론은 한 줄로 나온다.</strong> 67척에서 생성모형을 판정할 때는 <strong>에너지나 커널 기준으로 재고, 수송 기반 점수는 서술용으로만 쓴다.</strong> 더 세게 말하면 <strong>이 표본 수에서 수송 계열 지표로는 아무 말도 할 수 없다.</strong> 소표본이 그 자체로 장애물인 것이 아니라, <strong>소표본을 차원에 의존하는 불일치와 짝지은 것</strong>이 장애물이다. 방법을 고르는 자리에서 이 갈림이 결정적이다.</p>
+</section>
+<section id="비기각을-읽는-법" class="level3">
+<h3 class="anchored" data-anchor-id="비기각을-읽는-법">비기각을 읽는 법</h3>
+<p>이 절에서 실무로 곧장 옮겨지는 것이 하나 있다. 모형에서 뽑은 궤적과 실제 67척 사이에 검정을 걸어 기각이 안 나왔을 때 무어라 적을 것인가.</p>
+<p><strong>이렇게 적으면 안 된다.</strong></p>
+<blockquote class="blockquote">
+<p>두 모형 사이에 차이가 발견되지 않았다.</p>
+</blockquote>
+<p>이 문장은 자료가 못 받치는 것을 주장하면서 <strong>자기 표본 수를 숨긴다.</strong> 읽는 사람은 차이가 없다고 읽지만 실제로 일어난 일은 「이 표본으로는 못 봤다」이다.</p>
+<p><strong>이렇게 적는다.</strong></p>
+<blockquote class="blockquote">
+<p>두 적합 모형은 <span class="math inline">\(0.122\,C\)</span> 안에서 일치한다. 그것이 이 표본이 보증할 수 있는 가장 작은 여백이고, 그보다 촘촘한 일치는 확립되지 않았다.</p>
+</blockquote>
+<p>★ <strong>뒤의 문장은 방어할 수 있고, 설계를 데리고 다니며, 더 촘촘한 답을 원하는 사람에게 그것이 얼마나 드는지까지 말해 준다.</strong> 위 표를 보면 된다. 바닥을 밝히지 않고 「검증됐다」고 적으면 <strong>표본이 뒷받침하는 것보다 많이 주장하는 것</strong>이다.</p>
+</section>
+<section id="앞-절의-결론과-같은-벽이다" class="level3">
+<h3 class="anchored" data-anchor-id="앞-절의-결론과-같은-벽이다">앞 절의 결론과 같은 벽이다</h3>
+<p>앞에서 67척으로 딥러닝을 처음부터 학습하는 길이 닫혀 있다고 했다. 이 절의 벽은 그것과 <strong>같은 벽의 다른 면</strong>이다. 앞은 「그 표본으로 모형을 세울 수 있는가」이고 여기는 「그 표본으로 세운 모형을 판정할 수 있는가」인데, 둘 다 67 이라는 수 하나에 매여 있다.</p>
+<p>★ 사내 페이퍼팀 노트가 이 점을 더 넓게 잡아 두었다. <strong>같은 67 이 여섯 자리를 한꺼번에 정한다</strong> — 분해능 바닥, 동등성 여백, 폭을 비교할 때의 띠, 순열 검정 p 값이 잘리는 자리, 모형 시험의 검정력, 그리고 애초 3채널 분해 자체의 정밀도. <strong>하나의 수가 그 위에 세운 것 전부의 한계</strong>다. 그러니 표본을 늘리는 일과 조건부로 묶어 1,073 을 쓰는 일은 모형을 잘 만들기 위한 편법이 아니라 <strong>판정 가능성 자체를 여는 일</strong>이다.</p>
+</section>
+</section>
+<section id="정리" class="level2">
+<h2 class="anchored" data-anchor-id="정리">정리</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>질문 1 (정적 선 다발)</th>
+<th>질문 2 (시공간 애니메이션)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>전통 통계</td>
+<td>SRVF 위상·진폭 분리 + 채널별 주성분 표집 · 공간 점과정(선을 잃음)</td>
+<td>상태공간·전환 모형 · 점유측도 표집</td>
+</tr>
+<tr class="even">
+<td>딥러닝</td>
+<td>집합 생성 · 확산모형</td>
+<td>잠재 ODE·신경 SDE · 자기회귀 트랜스포머 · 궤적 확산모형</td>
+</tr>
+<tr class="odd">
+<td>67척에서</td>
+<td><strong>조건부로</strong> 쪼개면 된다 — 곱으로는 안 된다 (<span class="math inline">\(\rho = -0.57\)</span> / <span class="math inline">\(-0.85\)</span>)</td>
+<td>처음부터 학습은 <strong>안 된다</strong> · 전이·조건화로 <strong>된다</strong></td>
+</tr>
+</tbody>
+</table>
+<p>그리고 중심 물음은 이렇게 갈린다.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>무엇을 보이려는가</th>
+<th>67척에서</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>두 모형이 <strong>다르다</strong></td>
+<td><strong>된다.</strong> 순열 검정은 표본이 몇이든 정확하고, 유효 표본 수가 62.8</td>
+</tr>
+<tr class="even">
+<td>두 모형이 <strong>여백 안에서 같다</strong></td>
+<td><strong>된다 — 다만 여백을 표본이 정한다.</strong> <span class="math inline">\(\delta_{\min} = 0.122\,C\)</span> (53척이면 <span class="math inline">\(0.137\,C\)</span>)</td>
+</tr>
+<tr class="odd">
+<td>두 모형이 <strong>정확히 같다</strong></td>
+<td>★ <strong>어떤 표본으로도 안 된다.</strong> 요구하면 설계 오류다</td>
+</tr>
+</tbody>
+</table>
+<p>네 물음에 대한 이 글의 답을 한 줄로 줄이면 이렇다. <strong>모형을 두 개 세우지 말고 조건 변수를 받는 하나로 세우고, 그 안을 사내 3채널 분해로 채우되 채널을 곱이 아니라 조건부로 붙이고, 두 모형이 같은지는 에너지 기준의 여백으로 말하되 그 여백이 <span class="math inline">\(0.122\,C\)</span> 라는 것을 함께 적는다.</strong></p>
+<p>★ 조건부 모형으로 세우면 중심 물음이 한 번 더 쉬워진다. 두 고차원 분포를 통째로 맞대는 대신 <strong>조건 변수가 실제로 쓰이는지</strong>를 물으면 되고, 그것은 모수 하나에 대한 물음이라 훨씬 적은 표본으로 답이 난다. 다만 그렇게 얻은 답도 위의 여백을 벗어나지는 못한다.</p>
+</section>
+<section id="이-글이-서-있는-자리-읽는-분이-알아야-할-것" class="level2">
+<h2 class="anchored" data-anchor-id="이-글이-서-있는-자리-읽는-분이-알아야-할-것">이 글이 서 있는 자리 — 읽는 분이 알아야 할 것</h2>
+<p><strong>나는 여기 언급한 논문들의 전문을 열지 않았다.</strong> 초록과 소개 수준으로 갈래를 골랐고, 따라서 이 글은 <strong>지도이지 정독의 결과가 아니다.</strong> 어느 갈래를 실제로 걷기로 하면 그 갈래의 원문을 먼저 열어야 한다. 특히 소표본 성능에 관한 수치들은 그 논문이 쓴 자료와 우리 자료가 다르므로 그대로 옮겨 오면 안 된다.</p>
+<p>이 글이 인용한 수들의 <strong>근거 등급</strong>도 밝혀 둔다. <strong>유효 표본 수 62.8 은 표준적인 근사 위에 서 있고, 원 노트는 그 근사를 스스로 「스케치」로 보고한다.</strong> 그 노트의 반증 절차에는 그 근사 자체를 시험하는 단계가 들어 있다. <strong>수송 계열의 하한도 증명 개요만 인용됐다.</strong> 두 수 모두 쓸 수 있는 수이지만, 어디에 기대 서 있는지를 모르고 옮기면 안 된다.</p>
+<p>자료 쪽 유보 둘도 그대로 걸린다. <strong>속도는 원 신호가 아니라 위치에서 계산해 낸 대리값</strong>이고, <strong>우리가 가진 것은 관측된 배뿐</strong>이다. 신호를 끈 배가 있었다면 그것은 이 자료에 없고, 생성모형이 만들어 내는 것도 「관측된 배들의 분포」이지 「지나간 배들의 분포」가 아니다. 이후 구간의 표본이 적은 것 자체가 부분적으로는 이 문제일 수 있으며, 그렇다면 그것은 표본 수 문제가 아니라 선택 편향 문제가 된다. 이 구분은 이 글이 답하지 못한다.</p>
+<p>그리고 이 글은 한 번 고쳐졌다. 첫 판에서 채널을 곱으로 붙일 수 있다고 쓴 것을 사내 실측이 반증해 조건부로 고쳤고, 고친 자리를 지우지 않고 그대로 두었다. <strong>직교한다는 기하의 사실과 독립이라는 확률의 사실을 붙여 읽은 것</strong>이 그 오류의 정체다. 두 채널이 겹치지 않게 갈렸다는 것과, 그 값들이 서로 무관하게 흩어져 있다는 것은 다른 말이다.</p>
+<p>마지막으로 이 글의 중심이 한 번 옮겨진 경위를 적어 둔다. 첫 판에서 나는 두 모형이 같은지를 묻는 대목을 <strong>본문에서 빼두었다.</strong> 원 손글씨의 그 자리에 사선이 하나 그어져 있고 그 아래 낱말이 적혀 있는데, 읽는 사람 셋이 그것을 「별론」으로 읽었기 때문이다. 지우신 것으로 본 것이다.</p>
+<p><strong>둘 다 틀렸다.</strong> 낱말은 「본질」이었고 사선은 취소가 아니라 강조였다. 「이것이 본질 결론」이다. 그래서 곁가지로 밀어 두었던 물음이 <strong>이 글의 중심 절</strong>이 되었고, 위의 본질 물음 절이 그렇게 생겼다.</p>
+<p>그리고 첫 판의 이 자리에 나는 이렇게 적어 두었다. <em>“어느 쪽으로 정해지든, 생성모형이 잘 됐는지 재려면 결국 같은 도구가 필요하다. 곁가지로 두든 중심에 두든 성공 기준을 세우는 자리에서 다시 만난다.”</em> <strong>그 예측은 맞았고, 실제로 만났다.</strong> 성공 기준을 정의하는 일과 두 분포가 같은지 묻는 일이 같은 통계량으로 수렴했기 때문이다. 빼두었던 판단은 틀렸지만 그 이유는 맞았다.</p>
+<p>★ 손글씨를 읽는 일에 대해 하나 더. 셋이 확대해 읽고도 같이 틀렸다. 여러 사람이 같은 답을 냈다는 것은 <strong>맞다는 근거가 아니다</strong> — 같은 그림을 같은 방식으로 봤으면 같이 틀린다. 다만 같은 확대 방법이 다른 자리에서는 실제로 오독을 하나 잡아냈으므로, 방법이 쓸모없다는 뜻도 아니다. 정확히 말하면 <strong>읽은 것은 읽은 것으로 적고, 쓰신 분께 확인받기 전에는 확정으로 옮기지 않는다.</strong></p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

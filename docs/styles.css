@@ -31,41 +31,146 @@
   font-size: 1.15em !important;
 }
 
-/* 기본 스타일 */
-body {
-    font-family: var(--primary-font);
-    background-color: #fcfcf7;
-    color: #555;
+/* 글꼴 */
+body, p, li { font-family: var(--primary-font); }
+h1, h2, h3, h4, h5, h6 { font-family: var(--heading-font); }
+a { font-family: var(--accent-font); }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   CambridgeUS (LaTeX Beamer) — 웹판
+   색: beamercolorthemebeaver.sty 의 식을 그대로 계산 (어림 아님)
+     darkred = rgb(.8,0,0) · gray = 50% · structure = rgb(.2,.2,.7)
+   글자 크기와 간격: hsblog 261216 «두꺼운 펜으로 재는 평면 항적의 유사도» 에서 잰 값
+     본문 1.08rem(폰 1rem) · 줄 1.8 · 문단 사이 1rem · 표와 그림 설명 .95rem
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+  --cam-red:    #a30000;   /* 띠 바탕      palette tertiary   darkred!80!black */
+  --cam-on-red: #f2f2f2;   /* 띠 글자                         gray!10!white    */
+  --cam-gray:   #d9d9d9;   /* 회색 띠      palette primary    gray!30!white    */
+  --cam-gray2:  #ececec;   /* 연회색 띠    palette secondary  gray!15!white    */
+  --cam-strip:  #f2f2f2;   /* 제목 띠      frametitle bg      gray!10!white    */
+  --cam-title:  #cc0000;   /* 제목 글자    titlelike          darkred          */
+  --cam-dark:   #7a0000;   /* 회색 띠 글자                    darkred!60!black */
+  --cam-dark2:  #8f0000;   /* 연회색 띠 글자                  darkred!70!black */
+  --cam-blue:   #3333b2;   /* 구슬 · 정의 상자  structure                      */
+  --cam-alert:  #bd1a1a;   /* 주의 상자    alerted text       darkred!80!gray  */
+  --cam-green:  #007f00;   /* 보기 상자    example text       green!50!black   */
+  --cam-shadow: 3px 4px 5px -1px rgba(0,0,0,.50), 0 0 1px rgba(0,0,0,.22);
+  --cam-ball:   radial-gradient(circle at 35% 30%, #d6d6f3 0, #6b6bcb 26%, #3333b2 52%, #1a1a5c 100%);
+  --cam-foot-left: "최규빈"; --cam-foot-mid: ""; --cam-foot-right: "";
 }
 
-/* 제목 스타일 */
-h1, h2, h3, h4, h5, h6 {
-    font-family: var(--heading-font);
-    color: #ff6f61;
-    text-shadow: none;
-}
+/* ── 바탕과 본문 ─────────────────────────────────────────────── */
+html { font-size: 17px !important; -webkit-text-size-adjust: 100%; }        /* 글마다 다르던 fontsize 를 하나로 */
+body { background: #fff; color: #2a2a2a; position: relative; min-height: 100vh; padding-bottom: 4rem; }
+main.content { font-size: 1.08rem; line-height: 1.8; color: #2a2a2a; }
+main.content p { color: #333; }
+main.content p, main.content li { word-break: keep-all; }
+main.content strong { color: inherit; }
+main.content a { color: var(--cam-blue); text-decoration: none; }
+main.content p a, main.content li a { overflow-wrap: anywhere; }
+main.content a:hover { color: var(--cam-red); text-decoration: underline; }
+main.content hr { border: 0; border-top: 1px solid var(--cam-gray); opacity: 1; }
+main.content code:not(pre code) { background: none; color: inherit; font-family: inherit; font-size: 1em; padding: 0; overflow-wrap: anywhere; white-space: normal; }
+main.content .math.display { font-size: 1em !important; }
+main.content mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: .2rem 0; }
 
+/* ── 맨 위 두 색 띠 (infolines) ──────────────────────────────── */
+#quarto-header nav.navbar { background: var(--cam-gray); padding: 0; min-height: 46px; border: 0; align-items: stretch; }
+#quarto-header .navbar-container { padding: 0; align-items: stretch; min-height: 46px; }
+#quarto-header .navbar-brand-container { background: var(--cam-red); margin: 0 !important; padding: 0 1.4rem; display: flex; align-items: center; }
+#quarto-header .navbar-container:not(:has(.navbar-nav.me-auto)) .navbar-brand-container { flex: 0 0 50%; }
+#quarto-header .navbar-brand, #quarto-header .navbar-title { color: var(--cam-on-red) !important; margin: 0; padding: 0; }
+#quarto-header .navbar-title { font-size: 1.12rem; }
+#quarto-header .navbar-collapse { padding: 0 .4rem; }
+#quarto-header .nav-link, #quarto-header .nav-link .bi, #quarto-header .navbar-nav > li > a { color: var(--cam-dark) !important; }
+#quarto-header .nav-link:hover { color: var(--cam-title) !important; }
+#quarto-header .quarto-navbar-tools { display: flex; align-items: center; padding-right: 1rem; }
+#quarto-header #quarto-search { display: flex; align-items: center; align-self: center; margin: 0 .9rem 0 .2rem; padding: 0; }
+#quarto-header #quarto-search .aa-DetachedSearchButton { display: flex; align-items: center; margin: 0; padding: 0; }
+#quarto-header #quarto-search .aa-DetachedSearchButtonIcon svg, #quarto-header #quarto-search svg { color: var(--cam-dark) !important; fill: var(--cam-dark); stroke: var(--cam-dark); }
+#quarto-header .navbar-toggler { border: 0; color: var(--cam-dark); padding: 0 .6rem; }
 
-/* 일반 텍스트 스타일 */
-p {
-    color: #333;
-    font-family: var(--primary-font);
-}
+/* ── 제목 상자 (그림자 있는 둥근 상자) ───────────────────────── */
+#title-block-header .quarto-title { background: #fff; border-radius: 8px; box-shadow: var(--cam-shadow); padding: .75rem 1.2rem .95rem; text-align: center; }
+#title-block-header h1.title { color: var(--cam-title); margin: 0; word-break: keep-all; }
+#title-block-header .subtitle { color: var(--cam-dark); margin: .3rem 0 0; }
+#title-block-header.quarto-title-block.default .quarto-title-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: .1rem 1.6rem; margin-top: 1.1rem; }
+#title-block-header .quarto-title-meta-heading { display: none; }
+#title-block-header .quarto-title-meta-contents p { margin: 0; color: #2a2a2a; }
 
-/* 목록스타일 */
-li {
-    font-family: var(--primary-font);
-}
+/* ── 절 제목: 맨 바깥 절은 frametitle 띠, 그 아래는 글자만 ────── */
+main.content h1, main.content h2, main.content h3, main.content h4, main.content h5, main.content h6 { text-shadow: none; opacity: 1; word-break: keep-all; }
+main.content h1, main.content h2 { color: var(--cam-red); }
+main.content h2 { border-bottom-color: var(--cam-gray); }
+main.content h3 { color: var(--cam-blue); }
+main.content h4, main.content h5, main.content h6 { color: #333; }
+main.content > section > h1, main.content > section > h2 { background: var(--cam-strip); color: var(--cam-title); border: 0; margin-left: -.9rem; margin-right: -.9rem; padding: .3rem .9rem .42rem; }
 
-/* 링크 스타일 */
-a {
-    text-decoration: none;
-    color: #ff6f61;
-    font-family: var(--accent-font);
-    transition: color 0.3s ease;
-}
+/* ── 목록: 구슬 ──────────────────────────────────────────────── */
+main.content ul:not([class]) { list-style: none; }
+main.content ul:not([class]) > li { position: relative; }
+main.content ul:not([class]) > li::before { content: ""; position: absolute; left: -1.2em; top: .66em; width: .5em; height: .5em; border-radius: 50%; background: var(--cam-ball); }
+main.content ul:not([class]) ul:not([class]) > li::before { top: .7em; width: .4em; height: .4em; }
+main.content ol > li::marker { color: var(--cam-blue); font-weight: bold; }
 
-a:hover {
-    text-decoration: underline;
-    color: #d64b40;
+/* ── 상자 (block · alertblock · exampleblock) ────────────────── */
+main.content .callout, main.content blockquote { background: #fff; border: 0; border-radius: 8px; box-shadow: var(--cam-shadow); margin: 1.1rem 0 1.4rem; padding: .7rem 1.1rem .85rem; color: #2a2a2a; }
+main.content blockquote > :last-child, main.content .callout-body > :last-child { margin-bottom: 0; }
+main.content .callout .callout-header { background: none !important; padding: 0; margin: 0 0 .15rem; font-size: 1em; font-weight: normal; opacity: 1; color: var(--cam-blue); }
+main.content .callout .callout-title-container, main.content .callout .callout-header strong { color: inherit; font-weight: normal; }
+main.content .callout .callout-icon-container { display: none; }
+main.content .callout .callout-body-container, main.content .callout .callout-body { padding: 0; font-size: 1em; }
+main.content .callout-warning .callout-header, main.content .callout-important .callout-header, main.content .callout-caution .callout-header { color: var(--cam-alert); }
+main.content .callout-tip .callout-header { color: var(--cam-green); }
+
+/* ── 표: booktabs 줄 셋 ──────────────────────────────────────── */
+main.content table { font-size: .95rem; color: #2a2a2a; }
+main.content table th, main.content table td { padding: .4rem .6rem; vertical-align: middle; word-break: keep-all; border-color: #e3e3e3; background: none; box-shadow: none; }
+main.content table td[style*="right"] { white-space: nowrap; }
+main.content table:not(.quarto-listing-table) { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; display: block; overflow-x: auto; border-top: 1.6px solid #222; border-bottom: 1.6px solid #222; }
+main.content table:not(.quarto-listing-table) col { width: auto !important; }
+main.content table:not(.quarto-listing-table) thead th { border-bottom: 1px solid #222; }
+main.content table:not(.quarto-listing-table) tbody tr:last-child > * { border-bottom: 0; }
+main.content .figure-caption, main.content figcaption, main.content caption { font-size: .95rem; color: #444; }
+
+/* ── 첫 화면 목록 ────────────────────────────────────────────── */
+main.content table.quarto-listing-table { border-top: 1.6px solid #222; border-bottom: 1.6px solid #222; background: #fff; }
+main.content table.quarto-listing-table thead th { background: var(--cam-strip); border-bottom: 1px solid #222; }
+main.content table.quarto-listing-table thead a { color: var(--cam-title); }
+main.content table.quarto-listing-table .listing-title { color: var(--cam-red); }
+main.content table.quarto-listing-table .listing-date, main.content table.quarto-listing-table .listing-author { white-space: nowrap; }
+main.content table.quarto-listing-table tbody tr:hover > * { background: #faf3f3; }
+
+/* ── 탭 ──────────────────────────────────────────────────────── */
+main.content .nav-tabs { border-bottom: 2px solid var(--cam-red); }
+main.content .nav-tabs .nav-link { background: var(--cam-gray2); color: var(--cam-dark2); border: 0; border-radius: 0; margin-right: 2px; }
+main.content .nav-tabs .nav-link.active { background: var(--cam-red); color: var(--cam-on-red); }
+
+/* ── 코드 ────────────────────────────────────────────────────── */
+main.content div.sourceCode, main.content pre:not(div.sourceCode > pre) { background: #f7f7f7; border: 0; border-left: 4px solid var(--cam-gray); border-radius: 0; }
+main.content div.sourceCode > pre { border: 0; background: none; margin: 0; }
+
+/* ── 맨 아래 세 칸 띠 (infolines) ────────────────────────────── */
+body::after, #quarto-content::after, body::before { position: absolute; bottom: 0; height: 1.75rem; line-height: 1.75rem; width: 33.34%; text-align: center; font-size: .76rem; white-space: nowrap; overflow: hidden; z-index: 1; }
+body::after           { content: var(--cam-foot-left);  left: 0;      background: var(--cam-red);   color: var(--cam-on-red); }
+#quarto-content::after{ content: var(--cam-foot-mid);   left: 33.33%; background: var(--cam-gray2); color: var(--cam-dark2); }
+body::before          { content: var(--cam-foot-right); right: 0;     background: var(--cam-gray);  color: var(--cam-dark); }
+
+@media (max-width: 760px) {
+  main.content { font-size: 1rem; }
+  /* 긴 수식은 쪽 전체가 아니라 그 문단 · 그 항목만 옆으로 민다 */
+  main.content p, main.content ul:not([class]) > li { overflow-x: auto; overflow-y: hidden; }
+  main.content ul:not([class]) { padding-left: .45rem; }
+  main.content ul:not([class]) > li { padding-left: 1.25em; }
+  main.content ul:not([class]) > li::before { left: .1em; }
+  #quarto-header .navbar-container:not(:has(.navbar-nav.me-auto)) .navbar-brand-container, #quarto-header .navbar-brand-container { flex: 1 1 auto; padding: 0 1rem; }
+  #quarto-header .navbar-title { font-size: 1rem; }
+  main.content table.quarto-listing-table th, main.content table.quarto-listing-table td { padding: .4rem .35rem; }
+  main.content table.quarto-listing-table .listing-date, main.content table.quarto-listing-table .listing-author { font-size: .8rem; }
+  main.content > section > h1, main.content > section > h2 { margin-left: -.7rem; margin-right: -.7rem; padding-left: .7rem; padding-right: .7rem; }
 }
+/* ═══════ CambridgeUS 웹판 끝 ═══════ */
+
+/* 이 블로그의 아래 띠 글 */
+:root { --cam-foot-left: "최규빈"; --cam-foot-mid: "신록예찬's Blog"; --cam-foot-right: "yechan"; }
